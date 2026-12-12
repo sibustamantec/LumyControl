@@ -1,7 +1,7 @@
 import java.awt.*;
 import javax.swing.*;
 
-/** Ventana principal: menú a la izquierda y la pantalla activa al centro. */
+// Ventana principal: menú a la izquierda y la pantalla activa al centro. 
 public class VentanaPrincipal extends JFrame {
     private PanelMenu panelMenu;
     private JPanel panelContenido;
