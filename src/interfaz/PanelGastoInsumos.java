@@ -3,9 +3,8 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 import excepciones.ClinicaException;
-import modelo.LineaProducto;
-import modelo.Producto;
-import servicio.Clinica;
+import modelo.*;
+import servicio.*;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;

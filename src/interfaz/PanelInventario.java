@@ -2,19 +2,20 @@ package interfaz;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-import modelo.Producto;
-import modelo.Producto.Tipo;
-import servicio.Clinica;
+import app.*;
+import modelo.*;
+import servicio.*;
+import excepciones.*;
 
 import java.awt.*;
 import java.util.ArrayList;
-import modelo.*;
 
 // Pantalla Inventario: búsqueda, filtro por tipo y tabla de productos.
 public class PanelInventario extends JPanel {
     private Clinica clinica;
     private JTextField jTextFieldBuscar;
     private JButton jButtonBuscar;
+    private JButton jButtonAgregar;
     private JRadioButton jRadioTodos;
     private JRadioButton jRadioVenta;
     private JRadioButton jRadioInsumo;
@@ -32,12 +33,16 @@ public class PanelInventario extends JPanel {
         setBorder(new EmptyBorder(24, 28, 24, 28));
 
         // título del panel
-        JPanel panelTitulos = new JPanel(new GridLayout(2, 1));
+        JPanel panelTitulos = new JPanel(new GridLayout(2, 2));
         panelTitulos.setBackground(Estilo.FONDO);
         panelTitulos.add(Estilo.titulo("Inventario"));
         JLabel jLabelSub = Estilo.suave("Productos de venta e insumos de la clínica");
         jLabelSub.setFont(Estilo.NORMAL);
+        panelTitulos.add(new JPanel());
         panelTitulos.add(jLabelSub);
+        jButtonAgregar = new JButton("Agregar Producto");
+        Estilo.boton(jButtonAgregar);
+        panelTitulos.add(jButtonAgregar);
 
         // buscador
         jTextFieldBuscar = new JTextField();
@@ -95,6 +100,13 @@ public class PanelInventario extends JPanel {
         add(panelTabla, BorderLayout.CENTER);
 
         // acciones
+        jButtonAgregar.addActionListener(e -> {
+            try {
+                Main.registrarProducto();
+            } catch (ClinicaException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        });
         jTextFieldBuscar.addCaretListener(e -> actualizarTabla());
         jButtonBuscar.addActionListener(e -> actualizarTabla());
         jRadioTodos.addActionListener(e -> actualizarTabla());

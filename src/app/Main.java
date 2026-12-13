@@ -1,20 +1,4 @@
 package app;
-import excepciones.ClinicaException;
-import modelo.Anamnesis;
-import modelo.ConsultaEspecializada;
-import modelo.ConsultaGeneral;
-import modelo.ExamenClinico;
-import modelo.HistoriaClinica;
-import modelo.LineaProducto;
-import modelo.Mascota;
-import modelo.ProcedimientoQuirurgico;
-import modelo.Producto;
-import modelo.Recibo;
-import modelo.Servicio;
-import modelo.ServicioPreventivo;
-import modelo.Tutor;
-import modelo.Producto.Tipo;
-import servicio.Clinica;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,6 +7,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 import modelo.*;
+import excepciones.*;
+import servicio.*;
+import interfaz.*;
+
+import javax.swing.*;
 
 public class Main {
 
@@ -33,6 +22,12 @@ public class Main {
     private static int contadorRecibos = 1;
 
     public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(()->{
+            VentanaPrincipal ventana = new VentanaPrincipal(clinica);
+            ventana.setVisible(true);
+        });
+
         System.out.println("=== SISTEMA DE GESTIÓN VETERINARIA ===");
 
         int opcion;
@@ -396,7 +391,7 @@ public class Main {
         }
     }
 
-    private static void registrarProducto() throws ClinicaException {
+    public static void registrarProducto() throws ClinicaException {
         String codigo = leerObligatorio("Código: ");
         String nombre = leerObligatorio("Nombre (ej. 'Amoxicilina 500mg - tabletas'): ");
         System.out.println("Tipo: 1. Venta (aparece en recibo)  2. Insumo (se gasta en la clínica)");
