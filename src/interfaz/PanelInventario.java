@@ -8,6 +8,7 @@ import servicio.Clinica;
 
 import java.awt.*;
 import java.util.ArrayList;
+import modelo.*;
 
 // Pantalla Inventario: búsqueda, filtro por tipo y tabla de productos.
 public class PanelInventario extends JPanel {

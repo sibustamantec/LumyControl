@@ -79,7 +79,7 @@ cd LumyControl/src
 javac *.java
 
 # 3. Ejecutar
-java Main
+java app.Main
 ```
 
 ## Estructura del proyecto
@@ -87,22 +87,22 @@ java Main
 ```
 LumyControl/
 ├── src/
-│   ├── Main.java                    # Menú y lógica de interacción con el usuario
-│   ├── Clinica.java                 # Clase central: tutores, mascotas, inventario, recibos y cierre
-│   ├── Tutor.java                   # Propietario de las mascotas y puntos de fidelidad
-│   ├── Mascota.java                 # Paciente
-│   ├── HistoriaClinica.java         # Historial de consultas de una mascota
-│   ├── ConsultaGeneral.java         # Consulta médica
-│   ├── Anamnesis.java               # Datos reportados por el tutor
-│   ├── ExamenClinico.java           # Constantes vitales y examen por sistemas
-│   ├── Servicio.java                # Procedimiento del catálogo
+│   ├── app.Main.java                    # Menú y lógica de interacción con el usuario
+│   ├── modelo.Clinica.java                 # Clase central: tutores, mascotas, inventario, recibos y cierre
+│   ├── modelo.Tutor.java                   # Propietario de las mascotas y puntos de fidelidad
+│   ├── modelo.Mascota.java                 # Paciente
+│   ├── modelo.HistoriaClinica.java         # Historial de consultas de una mascota
+│   ├── modelo.ConsultaGeneral.java         # Consulta médica
+│   ├── modelo.Anamnesis.java               # Datos reportados por el tutor
+│   ├── modelo.ExamenClinico.java           # Constantes vitales y examen por sistemas
+│   ├── modelo.Servicio.java                # Procedimiento del catálogo
 │   ├── consultaEspecializada.java   # Consultas y procedimientos especiales
 │   ├── procedimientoQuirúrgico.java # Proceso y recuperación
-│   ├── ServicioPreventivo.java      # Medicamentos, dosis y próxima aplicación
-│   ├── Producto.java                # Producto de venta o insumo
-│   ├── LineaProducto.java           # Producto y cantidad dentro de un recibo
+│   ├── modelo.ServicioPreventivo.java      # Medicamentos, dosis y próxima aplicación
+│   ├── modelo.Producto.java                # modelo.Producto de venta o insumo
+│   ├── modelo.LineaProducto.java           # modelo.Producto y cantidad dentro de un recibo
 │   ├── Jaulas.java                  # Posición, estado, paciente
-│   └── Recibo.java                  # Facturación, recargos, descuentos y pago
+│   └── modelo.Recibo.java                  # Facturación, recargos, descuentos y pago
 ├── .gitignore
 └── README.md
 ```

@@ -1,6 +1,7 @@
 package interfaz;
 import java.awt.*;
 import javax.swing.*;
+import modelo.*;
 
 import servicio.Clinica;
 
