@@ -1,3 +1,5 @@
+package modelo;
+
 import java.time.LocalDate;
 
 public class ServicioPreventivo extends Servicio {

@@ -1,3 +1,5 @@
+package modelo;
+
 public class Jaula {
   private final int fila, columna;
   private String estado; // "libre","ocupada" o "sin adecuar"

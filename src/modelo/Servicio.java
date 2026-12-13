@@ -1,3 +1,5 @@
+package modelo;
+
 import java.time.LocalDate;
 public abstract class Servicio {
     private LocalDate fecha;

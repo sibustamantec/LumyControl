@@ -1,9 +1,12 @@
+package interfaz;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import modelo.*;
 
 // Pantalla Inventario: búsqueda, filtro por tipo y tabla de productos.
 public class PanelInventario extends JPanel implements ActionListener {

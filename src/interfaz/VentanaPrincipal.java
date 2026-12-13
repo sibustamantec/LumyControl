@@ -1,5 +1,8 @@
+package interfaz;
+
 import java.awt.*;
 import javax.swing.*;
+import modelo.*;
 
 // Ventana principal: menú a la izquierda y la pantalla activa al centro. 
 public class VentanaPrincipal extends JFrame {

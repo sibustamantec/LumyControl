@@ -1,3 +1,5 @@
+package modelo;
+
 import java.util.ArrayList;
 public class Tutor {
     private String nombre, direccion, correo, telefono, documento;

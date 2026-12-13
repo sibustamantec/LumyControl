@@ -1,3 +1,5 @@
+package modelo;
+
 public class ConsultaEspecializada extends Servicio {
 
   private String especialidad, motivoRemision, procedimientosEspeciales;

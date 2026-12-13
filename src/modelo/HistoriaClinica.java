@@ -1,3 +1,5 @@
+package modelo;
+
 import java.util.ArrayList;
 public class HistoriaClinica {
     private Mascota mascota;

@@ -1,3 +1,5 @@
+package modelo;
+
 public class LineaProducto {
     private Producto producto;
     private int cantidad;

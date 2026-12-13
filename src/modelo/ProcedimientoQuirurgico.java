@@ -1,4 +1,6 @@
-public class ProcedimientoQuirurgico extends Servicio{
+package modelo;
+
+public class ProcedimientoQuirurgico extends Servicio {
 
   private static double recargoEmergencia = 0.30;
   private static double CostoHoraHospitalizacion = 25000; 

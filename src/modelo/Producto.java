@@ -1,3 +1,5 @@
+package modelo;
+
 public class Producto {
     public enum Tipo {
         VENTA,   // se vende al tutor y aparece en el recibo

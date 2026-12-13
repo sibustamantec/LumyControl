@@ -1,3 +1,5 @@
+package modelo;
+
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -49,7 +51,7 @@ public class ConsultaGeneral {
   @Override
   public String toString() {
     return resumen() +
-    "\nAnamnesis: \n" + anamnesis + 
+    "\nAnamnesis: \n" + anamnesis +
     "\nExamen Clinico: \n" + examenClinico;
   }
 

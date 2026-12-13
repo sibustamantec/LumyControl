@@ -1,3 +1,5 @@
+package modelo;
+
 public class ExamenClinico {
 
     private double temperatura, peso;
