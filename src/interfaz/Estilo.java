@@ -1,3 +1,4 @@
+package interfaz;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -32,8 +33,8 @@ public class Estilo {
     public static JLabel titulo(String texto) {
         JLabel titulo = new JLabel(texto);
         titulo.setFont(TITULO);
-        litulo.setForeground(TEXTO);
-        return l;
+        titulo.setForeground(TEXTO);
+        return titulo;
     }
 
     public static JLabel subtitulo(String texto) {
@@ -44,20 +45,20 @@ public class Estilo {
     }
 
     public static JLabel suave(String texto) {
-        JLabel texto = new JLabel(texto);
-        texto.setFont(PEQUENA);
-        texto.setForeground(TEXTO_SUAVE);
-        return texto;
+        JLabel etiqueta = new JLabel(texto);
+        etiqueta.setFont(PEQUENA);
+        etiqueta.setForeground(TEXTO_SUAVE);
+        return etiqueta;
     }
 
     public static void boton(JButton b) {
-        boton.setBackground(PRIMARIO);
-        boton.setForeground(Color.WHITE);
-        boton.setFont(NEGRITA);
-        boton.setOpaque(true);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setBorder(new EmptyBorder(10, 20, 10, 20));
+        b.setBackground(PRIMARIO);
+        b.setForeground(Color.WHITE);
+        b.setFont(NEGRITA);
+        b.setOpaque(true);
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setBorder(new EmptyBorder(10, 20, 10, 20));
     }
 
     public static void campo(JTextField c) {
@@ -69,17 +70,17 @@ public class Estilo {
 
     //Tabla de solo lectura, con filas altas y sin líneas verticales
     public static void tabla(JTable t, JScrollPane scroll) {
-        tabla.setRowHeight(34);
-        tabla.setFont(NORMAL);
-        tabla.setForeground(TEXTO);
-        tabla.setShowVerticalLines(false);
-        tabla.setGridColor(BORDE);
-        tabla.setEnabled(false);
-        tabla.setFillsViewportHeight(true);
-        tabla.getTableHeader().setFont(NEGRITA);
-        tabla.getTableHeader().setBackground(Color.WHITE);
-        tabla.getTableHeader().setForeground(TEXTO);
-        tabla.getTableHeader().setReorderingAllowed(false);
+        t.setRowHeight(34);
+        t.setFont(NORMAL);
+        t.setForeground(TEXTO);
+        t.setShowVerticalLines(false);
+        t.setGridColor(BORDE);
+        t.setDefaultEditor(Object.class, null);
+        t.setFillsViewportHeight(true);
+        t.getTableHeader().setFont(NEGRITA);
+        t.getTableHeader().setBackground(Color.WHITE);
+        t.getTableHeader().setForeground(TEXTO);
+        t.getTableHeader().setReorderingAllowed(false);
         scroll.setBorder(null);
         scroll.getViewport().setBackground(Color.WHITE);
     }

@@ -1,5 +1,8 @@
+package interfaz;
 import java.awt.*;
 import javax.swing.*;
+
+import servicio.Clinica;
 
 // Ventana principal: menú a la izquierda y la pantalla activa al centro. 
 public class VentanaPrincipal extends JFrame {

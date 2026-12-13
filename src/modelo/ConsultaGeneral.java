@@ -1,3 +1,6 @@
+package modelo;
+import excepciones.ConsentimientoRequeridoException;
+import excepciones.DatoInvalidoException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -15,7 +18,9 @@ public class ConsultaGeneral {
   private ArrayList<Servicio> servicios;
 
 
-  public ConsultaGeneral(String numeroConsulta, LocalDateTime fechaHora, String veterinario, Anamnesis anamnesis, ExamenClinico examenClinico, String diagnostico, String tratamiento) {
+  public ConsultaGeneral(String numeroConsulta, LocalDateTime fechaHora, String veterinario, Anamnesis anamnesis, ExamenClinico examenClinico, String diagnostico, String tratamiento) throws DatoInvalidoException {
+    if (numeroConsulta == null || numeroConsulta.isBlank()) {throw new DatoInvalidoException("El número de consulta es obligatorio.");}
+    if (fechaHora == null) {throw new DatoInvalidoException("La fecha y hora de la consulta son obligatorias.");}
     this.numeroConsulta = numeroConsulta;
     this.fechaHora = fechaHora;
     this.veterinario = veterinario;
@@ -37,7 +42,12 @@ public class ConsultaGeneral {
   public void registrarExamenClinico(ExamenClinico e) {this.examenClinico = e;}
   public void modificarDiagnostico(String nuevoDiagnostico) {this.diagnostico = nuevoDiagnostico;}
   public void modificarTratamiento(String nuevoTratamiento) { this.tratamiento = nuevoTratamiento;}
-  public void agregarServicio(Servicio s) {this.servicios.add(s);}
+  public void agregarServicio(Servicio s, boolean Autorizado) throws ConsentimientoRequeridoException {
+    if (s.requiereConsentimiento() && !Autorizado) {
+      throw new ConsentimientoRequeridoException("Falta el consentimiento del tutor para: " + s.getTipoProcedimiento());
+    }
+    this.servicios.add(s);
+  }
 
   public String resumen() {
     return "Consulta #" + numeroConsulta + 

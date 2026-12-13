@@ -1,8 +1,12 @@
-public class LineaProducto {
+package modelo;
+
+import excepciones.DatoInvalidoException;
+public class LineaProducto implements Facturable {
     private Producto producto;
     private int cantidad;
     private double precioUnitario;
-    public LineaProducto(Producto producto, int cantidad){
+    public LineaProducto(Producto producto, int cantidad) throws DatoInvalidoException {
+        if(producto == null){throw new DatoInvalidoException("El producto no puede ser nulo.");}
         this.producto = producto;
         setCantidad(cantidad);
         this.precioUnitario = producto.getPrecioVenta();
@@ -10,9 +14,9 @@ public class LineaProducto {
     public Producto getProducto(){return producto;}
     public int getCantidad(){return cantidad;}
     public double getPrecioUnitario(){return precioUnitario;}
-    public void setCantidad(int cantidad){
-        if(cantidad > 0){this.cantidad = cantidad;}
-        else{System.out.println("Cantidad inválida");}
+    public void setCantidad(int cantidad) throws DatoInvalidoException {
+        if(cantidad <= 0){throw new DatoInvalidoException("La cantidad debe ser mayor que cero.");}
+        this.cantidad = cantidad;
     }
 
     public double calcularSubtotal(){
@@ -21,6 +25,16 @@ public class LineaProducto {
     public double calcularCostoCompra(){
         return producto.getCostoCompra() * cantidad;
     }
+
+    @Override
+    public String getConcepto() {
+        return producto.getNombre() + ": " + cantidad + " uds.";
+    }
+    @Override
+    public double calcularImporte() {
+        return calcularSubtotal();
+    }
+
     @Override
     public String toString(){
         return producto.getNombre() + " x" + cantidad + " (" + precioUnitario + " c/u) = " + calcularSubtotal();

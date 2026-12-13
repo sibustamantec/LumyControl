@@ -1,3 +1,6 @@
+package modelo;
+import excepciones.ConsentimientoRequeridoException;
+import excepciones.ReciboPagadoException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 public class Recibo {
@@ -36,9 +39,7 @@ public class Recibo {
     public Mascota getMascota(){return mascota;}
     public ConsultaGeneral getConsulta() {return consulta;}
     public ArrayList<Servicio> getServicio(){return servicio;}
-    public void agregarServicio(Servicio s){if(pagado)return; servicio.add(s); actualizarTotales();}
     public ArrayList<LineaProducto> getProducto(){return producto;}
-    public void agregarLineaProducto(LineaProducto p){if(pagado)return; producto.add(p); actualizarTotales();}
     public double getCostoBaseTotal(){return costoBaseTotal;}
     public double getRecargo(){return recargo;}
     public double getDescuento(){return descuento;}
@@ -46,11 +47,25 @@ public class Recibo {
     public int getPuntosGenerados(){return puntosGenerados;}
     public boolean getPagado(){return pagado;}
 
+    public void agregarServicio(Servicio s, boolean autorizado) throws ReciboPagadoException, ConsentimientoRequeridoException {
+        if(pagado){throw new ReciboPagadoException("El recibo ya ha sido pagado.");}
+        consulta.agregarServicio(s, autorizado);
+        servicio.add(s);
+        actualizarTotales();
+    }
+    public void agregarLineaProducto(LineaProducto p) throws ReciboPagadoException {
+        if(pagado){throw new ReciboPagadoException("El recibo ya ha sido pagado.");}
+        producto.add(p);
+        actualizarTotales();
+    }
+
+    public ArrayList<Facturable> getConceptos(){
+        ArrayList<Facturable> conceptos = new ArrayList<>(servicio);
+        conceptos.addAll(producto);
+        return conceptos;
+    }
     public double calcularCostoBaseTotal(){
-        double total = 0;
-        for(Servicio s : servicio){total += s.calcularCostoServiciosTotal();}
-        for(LineaProducto p : producto){total += p.calcularSubtotal();}
-        return total;
+       return getConceptos().stream().mapToDouble(Facturable::calcularImporte).sum();
     }
     public int puntosGenerados(){
         puntosGenerados = (int) (calcularCostoBaseTotal()/2000);
@@ -58,10 +73,9 @@ public class Recibo {
     }
     public double calcularRecargo() {
         if (!consulta.esNocturno()){return recargo;}
-        double costoServicios = 0;
-        for(Servicio s : servicio){
-            costoServicios += s.calcularCostoServiciosTotal();
-        }
+        double costoServicios = servicio.stream()
+                .mapToDouble(Servicio::calcularCostoServiciosTotal)
+                .sum();
         recargo =  costoServicios * 0.20;
         return recargo;
     }
@@ -81,24 +95,28 @@ public class Recibo {
         totalFinal = calcularTotalFinal();
     }
 
+
     public String imprimirRecibo(){
-        return "Recibo N°: "+ numeroRecibo +
-                "\nFecha: "+ fechaEmision +
-                "\nDocumento del Tutor: "+ tutor.getDocumento()+
-                "\nNombre de la Mascota: "+ mascota.getNombre()+
-                "\nServicios: "+ getServicio() +
-                "\nProductos: "+ getProducto() +
-                "\nPrecio Base: "+ costoBaseTotal +
-                "\nRecargo: +"+ recargo +
-                "\nDescuento: -"+ descuento +
-                "\nPrecio Total: "+totalFinal+
-                "\nPagado: "+pagado+
-                "\nPuntos Generados: "+puntosGenerados;
+        StringBuilder sb = new StringBuilder();
+        sb.append("Recibo N°: ").append(numeroRecibo)
+          .append("\nFecha: ").append(fechaEmision)
+          .append("\nDocumento del Tutor: ").append(tutor.getDocumento())
+          .append("\nNombre de la Mascota: ").append(mascota.getNombre())
+          .append("\nConceptos:");
+        // cada concepto se imprime igual, sea servicio o producto (interfaz Facturable)
+        getConceptos().forEach(f -> sb.append("\n  - ").append(f.getConcepto())
+                .append(": $").append(f.calcularImporte()));
+        sb.append("\nPrecio Base: ").append(costoBaseTotal)
+          .append("\nRecargo: +").append(recargo)
+          .append("\nDescuento: -").append(descuento)
+          .append("\nPrecio Total: ").append(totalFinal)
+          .append("\nPagado: ").append(pagado)
+          .append("\nPuntos Generados: ").append(puntosGenerados);
+        return sb.toString();
     }
-    public void pagar(){
+    public void pagar() throws ReciboPagadoException {
         if (pagado){
-            System.out.println("Este Recibo ya fue Cancelado.");
-            return;
+            throw new ReciboPagadoException("El recibo ya ha sido pagado.");
         }
         actualizarTotales();
         pagado = true;

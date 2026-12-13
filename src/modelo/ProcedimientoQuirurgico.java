@@ -1,3 +1,5 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 public class ProcedimientoQuirurgico extends Servicio{
 
   private static double recargoEmergencia = 0.30;
@@ -7,8 +9,9 @@ public class ProcedimientoQuirurgico extends Servicio{
   private boolean urgencia;
   private int tiempoEstimadoMin, horasHospitalizacion, diasRecuperacion;
 
-  public ProcedimientoQuirurgico(String tipoProcedimiento, String descripcion,String veterinario, String resultado, double costoBase, String nivelRiesgo, String tipoAnestesia, boolean urgencia, int tiempoEstimadoMin, int horasHospitalizacion, int diasRecuperacion) {
+  public ProcedimientoQuirurgico(String tipoProcedimiento, String descripcion,String veterinario, String resultado, double costoBase, String nivelRiesgo, String tipoAnestesia, boolean urgencia, int tiempoEstimadoMin, int horasHospitalizacion, int diasRecuperacion) throws DatoInvalidoException {
     super(tipoProcedimiento, descripcion, veterinario, resultado, costoBase);
+    if(tiempoEstimadoMin < 0 || horasHospitalizacion < 0 || diasRecuperacion < 0){throw new DatoInvalidoException("Duración, horas y días no pueden ser negativos.");}
     this.nivelRiesgo = nivelRiesgo;
     this.tipoAnestesia = tipoAnestesia;
     this.urgencia = urgencia;
@@ -41,7 +44,7 @@ public class ProcedimientoQuirurgico extends Servicio{
   }
 
   @Override 
-  public Servicio copiar(String veterinario) {
+  public Servicio copiar(String veterinario) throws DatoInvalidoException {
     return new ProcedimientoQuirurgico(getTipoProcedimiento(), getDescripcion(), veterinario, getResultado(), getCostoBase(), nivelRiesgo, tipoAnestesia, urgencia, tiempoEstimadoMin, horasHospitalizacion, diasRecuperacion);
   }
 

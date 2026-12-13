@@ -1,3 +1,21 @@
+package app;
+import excepciones.ClinicaException;
+import modelo.Anamnesis;
+import modelo.ConsultaEspecializada;
+import modelo.ConsultaGeneral;
+import modelo.ExamenClinico;
+import modelo.HistoriaClinica;
+import modelo.LineaProducto;
+import modelo.Mascota;
+import modelo.ProcedimientoQuirurgico;
+import modelo.Producto;
+import modelo.Recibo;
+import modelo.Servicio;
+import modelo.ServicioPreventivo;
+import modelo.Tutor;
+import modelo.Producto.Tipo;
+import servicio.Clinica;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -20,20 +38,24 @@ public class Main {
         do {
             mostrarMenu();
             opcion = leerEntero("Opción: ");
-            switch (opcion) {
-                case 1 -> registrarPacienteNuevo();
-                case 2 -> nuevaConsulta();
-                case 3 -> verHistoriaClinica();
-                case 4 -> gestionarRecibos();
-                case 5 -> menuInventario();
-                case 6 -> registrarServicioCatalogo();
-                case 7 -> registrarGastoInsumo();
-                case 8 -> consultarTutor();
-                case 9 -> menuJaulas();
-                case 10 -> System.out.println("\n" + clinica.generarCierreDelDia());
-                case 11 -> iniciarNuevoDia();
-                case 0 -> System.out.println("Hasta pronto.");
-                default -> System.out.println("Opción inválida.");
+            try {
+                switch (opcion) {
+                        case 1 -> registrarPacienteNuevo();
+                        case 2 -> nuevaConsulta();
+                        case 3 -> verHistoriaClinica();
+                        case 4 -> gestionarRecibos();
+                        case 5 -> menuInventario();
+                        case 6 -> registrarServicioCatalogo();
+                        case 7 -> registrarGastoInsumo();
+                        case 8 -> consultarTutor();
+                        case 9 -> menuJaulas();
+                        case 10 -> System.out.println("\n" + clinica.generarCierreDelDia());
+                        case 11 -> iniciarNuevoDia();
+                        case 0 -> System.out.println("Hasta pronto.");
+                        default -> System.out.println("Opción inválida.");
+                }
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
             }
         } while (opcion != 0);
     }
@@ -58,7 +80,7 @@ public class Main {
     }
 
 
-    private static void registrarPacienteNuevo() {
+    private static void registrarPacienteNuevo() throws ClinicaException {
         System.out.println("\n--- Datos del tutor ---");
         String documento = leerObligatorio("Documento de identidad: ");
         Tutor tutor = clinica.buscarTutor(documento);
@@ -67,7 +89,7 @@ public class Main {
             String direccion = leer("Dirección de residencia: ");
             String correo = leer("Correo electrónico: ");
             String telefono = leer("Teléfono: ");
-            tutor = new Tutor(nombre, direccion, correo, telefono, documento, 0);
+            tutor = new Tutor(nombre, direccion, correo, telefono, documento,0);
             clinica.registrarTutor(tutor);
             System.out.println("Tutor registrado.");
         } else {
@@ -82,7 +104,7 @@ public class Main {
         }
     }
 
-    private static Mascota pedirMascota(Tutor tutor) {
+    private static Mascota pedirMascota(Tutor tutor) throws ClinicaException {
         String nombre = leerObligatorio("Nombre: ");
         String fechaNac = leerFecha("Fecha de nacimiento", false);
         String especie = pedirEspecie();
@@ -116,7 +138,7 @@ public class Main {
     }
 
 
-    private static void nuevaConsulta() {
+    private static void nuevaConsulta() throws ClinicaException {
         Mascota m = seleccionarMascota();
         if (m == null) return;
 
@@ -184,7 +206,7 @@ public class Main {
         }
     }
 
-    private static Anamnesis pedirAnamnesis(Mascota m) {
+    private static Anamnesis pedirAnamnesis(Mascota m) throws ClinicaException {
         String motivo = leerObligatorio("Motivo de consulta: ");
         String alimento = leerConDefecto("Tipo de alimento", m.getAlimentacion());
         String racion = leer("Ración: ");
@@ -195,7 +217,7 @@ public class Main {
         return new Anamnesis(motivo, alimento, racion, heces, orina, vacuna, desparasitacion);
     }
 
-    private static ExamenClinico pedirExamen() {
+    private static ExamenClinico pedirExamen() throws ClinicaException {
         double temperatura = leerDoublePositivo("Temperatura (°C): ");
         double peso = leerDoublePositivo("Peso (kg): ");
         int fc = leerEntero("Frecuencia cardíaca (lpm): ");
@@ -215,7 +237,7 @@ public class Main {
                 valores[5], valores[6], valores[7], valores[8], valores[9]);
     }
 
-    private static void agregarServiciosAConsulta(ConsultaGeneral consulta, String veterinario) {
+    private static void agregarServiciosAConsulta(ConsultaGeneral consulta, String veterinario) throws ClinicaException {
         ArrayList<Servicio> catalogo = clinica.getServiciosDisponibles();
         if (catalogo.isEmpty()) {
             System.out.println("No hay servicios en el catálogo (opción 6 del menú).");
@@ -233,12 +255,12 @@ public class Main {
             }
             String resultado = leer("Resultado (Enter para omitir): ");
             if (!resultado.isEmpty()) s.setResultado(resultado);
-            consulta.agregarServicio(s);
+            consulta.agregarServicio(s, true);
             System.out.println("Agregado: " + s.getTipoProcedimiento());
         }
     }
 
-    private static Servicio elegirServicio(ArrayList<Servicio> catalogo, String veterinario) {
+    private static Servicio elegirServicio(ArrayList<Servicio> catalogo, String veterinario) throws ClinicaException {
         System.out.println("Catálogo de servicios:");
         for (int i = 0; i < catalogo.size(); i++) {
             Servicio s = catalogo.get(i);
@@ -253,7 +275,7 @@ public class Main {
         return catalogo.get(op - 1).copiar(veterinario);
     }
 
-    private static void venderProductos(Recibo recibo) {
+    private static void venderProductos(Recibo recibo) throws ClinicaException {
         if (recibo.getPagado()) {
             System.out.println("El recibo ya está pagado, no se pueden agregar productos.");
             return;
@@ -297,7 +319,7 @@ public class Main {
     }
 
 
-    private static void gestionarRecibos() {
+    private static void gestionarRecibos() throws ClinicaException {
         System.out.println("\nRecibos pendientes de pago:");
         boolean hay = false;
         for (Recibo r : clinica.getRecibos()) {
@@ -326,7 +348,7 @@ public class Main {
                 } else {
                     Servicio s = elegirServicio(clinica.getServiciosDisponibles(),
                             r.getConsulta().getVeterinario());
-                    if (s != null) r.agregarServicio(s);
+                    if (s != null) r.agregarServicio(s, !s.requiereConsentimiento() || leerSiNo("¿El tutor da su consentimiento?"));
                 }
             }
             case 4 -> pagarRecibo(r);
@@ -334,7 +356,7 @@ public class Main {
         }
     }
 
-    private static void pagarRecibo(Recibo r) {
+    private static void pagarRecibo(Recibo r) throws ClinicaException {
         if (r.getPagado()) {
             System.out.println("Este recibo ya fue pagado.");
             return;
@@ -352,7 +374,7 @@ public class Main {
     }
 
 
-    private static void menuInventario() {
+    private static void menuInventario() throws ClinicaException {
         System.out.println("1. Ver inventario  2. Registrar producto  3. Reabastecer");
         switch (leerEntero("Opción: ")) {
             case 1 -> {
@@ -373,7 +395,7 @@ public class Main {
         }
     }
 
-    private static void registrarProducto() {
+    private static void registrarProducto() throws ClinicaException {
         String codigo = leerObligatorio("Código: ");
         String nombre = leerObligatorio("Nombre (ej. 'Amoxicilina 500mg - tabletas'): ");
         System.out.println("Tipo: 1. Venta (aparece en recibo)  2. Insumo (se gasta en la clínica)");
@@ -399,7 +421,7 @@ public class Main {
         }
         if (!hay) System.out.println("  (sin productos)");
     }
-    private static void registrarServicioCatalogo() {
+    private static void registrarServicioCatalogo() throws ClinicaException {
         System.out.println("Tipo: 1. Consulta especializada  2. Procedimiento quirúrgico  3. Preventivo");
         int tipo = leerEntero("Opción: ");
         String nombre;
@@ -447,7 +469,7 @@ public class Main {
     }
 
     
-    private static void registrarGastoInsumo() {
+    private static void registrarGastoInsumo() throws ClinicaException {
         System.out.println("\nInsumos disponibles:");
         listarProductos(Producto.Tipo.INSUMO);
         Producto insumo = elegirProducto(leerObligatorio("Código o nombre del insumo: "), Producto.Tipo.INSUMO);
@@ -475,7 +497,7 @@ public class Main {
     }
 
 
-    private static void menuJaulas() {
+    private static void menuJaulas() throws ClinicaException {
         System.out.println(clinica.mostrarCuadricula());
         System.out.println("1.Consultar jaula  2.Hospitalizar paciente  3.Dar alta  4.Adecuar jaula");
         int opcion = leerEntero("Opción: ");

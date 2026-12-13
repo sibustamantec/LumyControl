@@ -1,10 +1,15 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 public class ExamenClinico {
 
     private double temperatura, peso;
     private int frecuenciaCardiaca, frecuenciaRespiratoria;
     private String actitud, organosDeLosSentidos, gangliosLinfaticos, sistemaRespiratorio, sistemaCardiovascular, sistemaMusculoesqueletico, sistemaDigestivo, sistemaNeurologico, pielYPelaje, sistemaReproductivo, sistemaUrinario;
 
-    public ExamenClinico(double temperatura, double peso, int frecuenciaCardiaca, int frecuenciaRespiratoria, String actitud, String organosDeLosSentidos, String gangliosLinfaticos, String sistemaRespiratorio, String sistemaCardiovascular, String sistemaMusculoesqueletico, String sistemaDigestivo, String sistemaNeurologico, String pielYPelaje, String sistemaReproductivo, String sistemaUrinario) {
+    public ExamenClinico(double temperatura, double peso, int frecuenciaCardiaca, int frecuenciaRespiratoria, String actitud, String organosDeLosSentidos, String gangliosLinfaticos, String sistemaRespiratorio, String sistemaCardiovascular, String sistemaMusculoesqueletico, String sistemaDigestivo, String sistemaNeurologico, String pielYPelaje, String sistemaReproductivo, String sistemaUrinario) throws DatoInvalidoException {
+        if(temperatura <= 0){throw new DatoInvalidoException("La temperatura debe ser mayor que cero.");}
+        if(peso <= 0){throw new DatoInvalidoException("El peso debe ser mayor que cero.");}
+        if(frecuenciaCardiaca < 0 || frecuenciaRespiratoria < 0){throw new DatoInvalidoException("Las frecuencias no pueden ser negativas.");}
         this.temperatura = temperatura;
         this.peso = peso;
         this.frecuenciaCardiaca = frecuenciaCardiaca;

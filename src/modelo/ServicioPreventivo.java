@@ -1,3 +1,5 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 import java.time.LocalDate;
 
 public class ServicioPreventivo extends Servicio {
@@ -5,8 +7,11 @@ public class ServicioPreventivo extends Servicio {
   private String tipoPreventivo, nombreMedicamento, dosisMedicamento;
   private LocalDate fechaProximaAplicacion;
 
-  public ServicioPreventivo(String tipoProcedimiento, String descripcion, String veterinario, String resultado, double costoBase, String tipoPreventivo, String nombreMedicamento, String dosisMedicamento) {
+  public ServicioPreventivo(String tipoProcedimiento, String descripcion, String veterinario, String resultado, double costoBase, String tipoPreventivo, String nombreMedicamento, String dosisMedicamento) throws DatoInvalidoException {
     super(tipoProcedimiento, descripcion, veterinario, resultado, costoBase);
+    if (tipoPreventivo == null || !(tipoPreventivo.equalsIgnoreCase("Vacunación") || tipoPreventivo.equalsIgnoreCase("Desparasitación"))) {
+      throw new DatoInvalidoException("El tipo preventivo debe ser Vacunación o Desparasitación.");
+    }
     this.tipoPreventivo = tipoPreventivo;
     this.nombreMedicamento = nombreMedicamento;
     this.dosisMedicamento = dosisMedicamento;
@@ -32,7 +37,7 @@ public class ServicioPreventivo extends Servicio {
     return false; // Los servicios preventivos no requieren consentimiento
   }
 
-  @Override public Servicio copiar(String veterinario) {
+  @Override public Servicio copiar(String veterinario) throws DatoInvalidoException {
     return new ServicioPreventivo(getTipoProcedimiento(), getDescripcion(), veterinario, "", getCostoBase(), tipoPreventivo, nombreMedicamento, dosisMedicamento);
   }
   

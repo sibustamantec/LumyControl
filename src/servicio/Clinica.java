@@ -1,7 +1,26 @@
+package servicio;
+import excepciones.ConsentimientoRequeridoException;
+import excepciones.RegistroDuplicadoException;
+import excepciones.DatoInvalidoException;
+import excepciones.JaulaNoDisponibleException;
+import excepciones.ReciboPagadoException;
+import excepciones.StockInsuficienteException;
+import modelo.ConsultaGeneral;
+import modelo.Jaula;
+import modelo.LineaProducto;
+import modelo.Mascota;
+import modelo.Producto;
+import modelo.Recibo;
+import modelo.Servicio;
+import modelo.Tutor;
+import modelo.Producto.Tipo;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Objects;
 import java.text.Normalizer;
+import java.util.stream.Collectors;
 
 public class Clinica {
     private ArrayList<Tutor> tutores;
@@ -35,23 +54,22 @@ public class Clinica {
     public ArrayList<Servicio> getServiciosDisponibles(){return serviciosDisponibles;}
     public ArrayList<Recibo> getRecibos(){return recibos;}
     public ArrayList<ConsultaGeneral> getConsultasDelDia(){return consultasDelDia;}
+    public ArrayList<LineaProducto> getInsumosGastados(){return insumosGastados;}
 
-    public boolean registrarTutor(Tutor t){
+    public boolean registrarTutor(Tutor t) throws RegistroDuplicadoException {
         if(buscarTutor(t.getDocumento()) != null){
-            System.out.println("Ya existe un tutor con ese documento.");
-            return false;
+            throw new RegistroDuplicadoException("Ya existe un tutor con ese documento.");
         }
         tutores.add(t);
         return true;
     }
 
-    public boolean registrarMascota(Mascota m){
+    public boolean registrarMascota(Mascota m)throws RegistroDuplicadoException {
         String chip = m.getMicrochip();
         if(chip != null && !chip.isEmpty()){
             for(Mascota otra : mascotas){
                 if(chip.equals(otra.getMicrochip())){
-                    System.out.println("Ya existe una mascota con ese microchip.");
-                    return false;
+                    throw new RegistroDuplicadoException("Ya existe una mascota con ese microchip.");
                 }
             }
         }
@@ -61,10 +79,9 @@ public class Clinica {
         return true;
     }
 
-    public boolean registrarProducto(Producto p){
+    public boolean registrarProducto(Producto p) throws RegistroDuplicadoException {
         if(buscarProducto(p.getCodigo()) != null){
-            System.out.println("Ya existe un producto con ese código.");
-            return false;
+            throw new RegistroDuplicadoException("Ya existe un producto con ese código.");
         }
         productos.add(p);
         return true;
@@ -74,11 +91,10 @@ public class Clinica {
         serviciosDisponibles.add(s);
     }
 
-    public boolean registrarConsulta(ConsultaGeneral c){
+    public boolean registrarConsulta(ConsultaGeneral c) throws RegistroDuplicadoException {
         for(ConsultaGeneral otra : consultasDelDia){
             if(otra.getNumeroConsulta().equals(c.getNumeroConsulta())){
-                System.out.println("Ya existe una consulta con ese número.");
-                return false;
+                throw new RegistroDuplicadoException("Ya existe una consulta con ese número.");
             }
         }
         consultasDelDia.add(c);
@@ -89,12 +105,13 @@ public class Clinica {
         recibos.add(r);
     }
 
-    public boolean registrarGastoInsumo(String codigo, int cantidad){
+    public boolean registrarGastoInsumo(String codigo, int cantidad) throws DatoInvalidoException, StockInsuficienteException {
         Producto p = buscarProducto(codigo);
-        if(p == null){System.out.println("Producto no encontrado."); return false;}
-        if(p.getTipo() != Producto.Tipo.INSUMO){System.out.println("El producto no es un insumo."); return false;}
-        if(!p.reducirCantidad(cantidad)){return false;}
-        insumosGastados.add(new LineaProducto(p, cantidad));
+        if(p == null){throw new DatoInvalidoException("No se encontró un producto con ese código.");}
+        if(p.getTipo() != Producto.Tipo.INSUMO){throw new DatoInvalidoException("El producto no es un insumo.");}
+        LineaProducto linea = new LineaProducto(p, cantidad);
+        p.reducirCantidad(cantidad);
+        insumosGastados.add(linea);
         return true;
     }
 
@@ -138,21 +155,18 @@ public class Clinica {
     }
 
     public ArrayList<Mascota> buscarMascotasParcial(String texto){
-        ArrayList<Mascota> resultado = new ArrayList<>();
-        for(Mascota m : mascotas){
-            String chip = m.getMicrochip() == null ? "" : m.getMicrochip();
-            if(contieneTodas(m.getNombre() + " " + chip, texto)){resultado.add(m);}
-        }
-        return resultado;
+        return mascotas.stream()
+            .filter(m -> contieneTodas(m.getNombre() + " " + Objects.toString(m.getMicrochip()), texto))
+            .sorted((a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre()))
+            .collect(Collectors.toCollection(ArrayList :: new));
     }
 
     public ArrayList<Producto> buscarProductosParcial(String texto, Producto.Tipo tipo){
-        ArrayList<Producto> resultado = new ArrayList<>();
-        for(Producto p : productos){
-            if(tipo != null && p.getTipo() != tipo){continue;}
-            if(contieneTodas(p.getNombre() + " " + p.getCodigo(), texto)){resultado.add(p);}
-        }
-        return resultado;
+        return productos.stream()
+            .filter(p -> (tipo == null || p.getTipo() == tipo))
+            .filter(p -> texto == null || texto.isBlank() || contieneTodas(p.getNombre() + " " + p.getCodigo(), texto))
+            .sorted((a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre()))
+            .collect(Collectors.toCollection(ArrayList :: new));
     }
 
     public Servicio buscarServicio(String tipoProcedimiento){
@@ -257,7 +271,7 @@ public class Clinica {
         return sb.toString();
     }
 
-    public String hospitalizarPaciente(Mascota paciente, int fila, int columna){
+    public String hospitalizarPaciente(Mascota paciente, int fila, int columna) throws JaulaNoDisponibleException, DatoInvalidoException {
         if(paciente == null){
             return "Paciente inválido.";
         }
@@ -267,25 +281,22 @@ public class Clinica {
         }
         Jaula actual = buscarMascotaEnJaula(paciente);
         if(actual != null && actual != jaula){
-            return "La mascota ya está hospitalizada en otra jaula.";
-        }
-        if(!jaula.getEstado().equalsIgnoreCase("libre")){
-            return "La jaula no está libre.";
+            throw new JaulaNoDisponibleException("La mascota ya está hospitalizada en otra jaula.");
         }
         jaula.ocuparJaula(paciente);
-        return "Paciente hospitalizado en la jaula [" + (fila + 1) + "," + (columna + 1) + "].";
-        
+        return "Paciente hospitalizado en la jaula [" + (fila + 1) + "," + (columna + 1) + "]."; 
     }
-    public String darAltaPaciente(Mascota paciente){
+
+    public String darAltaPaciente(Mascota paciente) throws JaulaNoDisponibleException {
         Jaula jaula = buscarMascotaEnJaula(paciente);
         if(jaula == null){
-            return "La mascota no está hospitalizada.";
+            throw new JaulaNoDisponibleException("La mascota no está hospitalizada en ninguna jaula.");
         }
         jaula.liberarJaula();
         return "Paciente dado de alta de la jaula [" + (jaula.getFila() + 1) + "," + (jaula.getColumna() + 1) + "].";
     }
     
-    public String adecuarJaula(int fila, int columna){
+    public String adecuarJaula(int fila, int columna) throws JaulaNoDisponibleException {
         Jaula jaula = buscarJaula(fila, columna);
         if(jaula == null){
             return "Jaula no encontrada.";

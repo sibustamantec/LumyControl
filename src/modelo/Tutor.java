@@ -1,9 +1,13 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 import java.util.ArrayList;
 public class Tutor {
     private String nombre, direccion, correo, telefono, documento;
     private int puntosFidelidad;
     private ArrayList<Mascota> mascotas; //por el momento es una variable del tipo mascota, en el futuro se planea usar un array de mascotas
-    public Tutor(String nombre, String direccion, String correo, String telefono, String documento, int puntosFidelidad) {
+    public Tutor(String nombre, String direccion, String correo, String telefono, String documento, int puntosFidelidad) throws DatoInvalidoException {
+        if(nombre == null || nombre.isBlank()){throw new DatoInvalidoException("El nombre del tutor es obligatorio.");}
+        if(documento == null || documento.isBlank()){throw new DatoInvalidoException("El documento del tutor es obligatorio.");}
         this.nombre = nombre;
         this.documento = documento;
         this.puntosFidelidad = puntosFidelidad;

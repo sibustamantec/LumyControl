@@ -1,11 +1,14 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 public class ConsultaEspecializada extends Servicio {
 
   private String especialidad, motivoRemision, procedimientosEspeciales;
   private double costoProcedimientosEspeciales;
   private boolean intrusivo;
 
-  public ConsultaEspecializada(String tipoProcedimiento, String descripcion, String veterinario, String resultado, double costoBase, String especialidad, String motivoRemision, String procedimientosEspeciales, double costoProcedimientosEspeciales, boolean intrusivo) {
+  public ConsultaEspecializada(String tipoProcedimiento, String descripcion, String veterinario, String resultado, double costoBase, String especialidad, String motivoRemision, String procedimientosEspeciales, double costoProcedimientosEspeciales, boolean intrusivo) throws DatoInvalidoException {
       super(tipoProcedimiento, descripcion, veterinario, resultado, costoBase);
+      if(costoProcedimientosEspeciales < 0){throw new DatoInvalidoException("El costo de los procedimientos no puede ser negativo.");}
       this.especialidad = especialidad;
       this.motivoRemision = motivoRemision ;
       this.procedimientosEspeciales = procedimientosEspeciales;
@@ -24,7 +27,7 @@ public class ConsultaEspecializada extends Servicio {
   }
   
   @Override 
-  public Servicio copiar(String veterinario) {
+  public Servicio copiar(String veterinario) throws DatoInvalidoException {
       return new ConsultaEspecializada(getTipoProcedimiento(), getDescripcion(), veterinario, "", getCostoBase(), especialidad, motivoRemision, procedimientosEspeciales, costoProcedimientosEspeciales, intrusivo);
   }
 

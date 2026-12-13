@@ -1,12 +1,16 @@
+package interfaz;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
+import modelo.Producto;
+import modelo.Producto.Tipo;
+import servicio.Clinica;
+
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 // Pantalla Inventario: búsqueda, filtro por tipo y tabla de productos.
-public class PanelInventario extends JPanel implements ActionListener {
+public class PanelInventario extends JPanel {
     private Clinica clinica;
     private JTextField jTextFieldBuscar;
     private JButton jButtonBuscar;
@@ -90,17 +94,13 @@ public class PanelInventario extends JPanel implements ActionListener {
         add(panelTabla, BorderLayout.CENTER);
 
         // acciones
-        jButtonBuscar.addActionListener(this);
-        jTextFieldBuscar.addActionListener(this); // enter también busca
-        jRadioTodos.addActionListener(this);
-        jRadioVenta.addActionListener(this);
-        jRadioInsumo.addActionListener(this);
+        jTextFieldBuscar.addCaretListener(e -> actualizarTabla());
+        jButtonBuscar.addActionListener(e -> actualizarTabla());
+        jRadioTodos.addActionListener(e -> actualizarTabla());
+        jRadioVenta.addActionListener(e -> actualizarTabla());
+        jRadioInsumo.addActionListener(e -> actualizarTabla());
     }
 
-    @Override
-    public void actionPerformed(ActionEvent ae) {
-        actualizarTabla();
-    }
 
     // Reconstruye la tabla según el texto buscado y el tipo seleccionado.
     public void actualizarTabla() {
@@ -111,17 +111,7 @@ public class PanelInventario extends JPanel implements ActionListener {
             tipo = Producto.Tipo.INSUMO;
         }
 
-        String texto = jTextFieldBuscar.getText().trim();
-        ArrayList<Producto> lista = new ArrayList<>();
-        if (texto.isEmpty()) {
-            for (Producto p : clinica.getProductos()) {
-                if (tipo == null || p.getTipo() == tipo) {
-                    lista.add(p);
-                }
-            }
-        } else {
-            lista = clinica.buscarProductosParcial(texto, tipo);
-        }
+        ArrayList<Producto> lista = clinica.buscarProductosParcial(jTextFieldBuscar.getText(), tipo);
 
         String[] encabezados = {"Código", "Nombre", "Tipo", "Precio venta", "Stock", "Estado"};
         Object[][] datos = new Object[lista.size()][6];

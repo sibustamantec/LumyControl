@@ -1,10 +1,12 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 import java.time.LocalDate;
 
 public class Anamnesis {
   private String motivoConsulta, tipoAlimento, racion, heces, orina;
   private LocalDate ultimaVacunacion, ultimaDesparacitacion;
 
-  public Anamnesis(String motivoConsulta, String tipoAlimento, String racion, String heces, String orina, String ultimaVacunacion, String ultimaDesparacitacion) {
+  public Anamnesis(String motivoConsulta, String tipoAlimento, String racion, String heces, String orina, String ultimaVacunacion, String ultimaDesparacitacion) throws DatoInvalidoException {
     this.motivoConsulta = motivoConsulta;
     this.tipoAlimento = tipoAlimento;
     this.racion = racion;
@@ -20,19 +22,26 @@ public class Anamnesis {
   public String getHeces(){return heces;}
   public String getOrina(){return orina;}
 
-  public void setUltimaDesparacitacion(String ultimaDesparacitacion) {
-    try{
-      this.ultimaDesparacitacion = LocalDate.parse(ultimaDesparacitacion);
-    }catch(Exception e){
-      System.out.println("Fecha inválida");
-    }
+  public void setUltimaDesparacitacion(String ultimaDesparacitacion) throws DatoInvalidoException {
+    this.ultimaDesparacitacion = leerFecha(ultimaDesparacitacion, "desparasitación"); 
   }
 
-  public void setUltimaVacunacion(String ultimaVacunacion) {
-    try{
-      this.ultimaVacunacion = LocalDate.parse(ultimaVacunacion);
-    }catch(Exception e){
-      System.out.println("Fecha inválida");
+  public void setUltimaVacunacion(String ultimaVacunacion) throws DatoInvalidoException {
+    this.ultimaVacunacion = leerFecha(ultimaVacunacion, "vacunación");
+  }
+
+  public static LocalDate leerFecha(String texto, String campo) throws DatoInvalidoException {
+    if (texto == null || texto.isBlank()) {
+      return null;
+    }
+    try {
+      LocalDate fecha = LocalDate.parse(texto);
+      if (fecha.isAfter(LocalDate.now())) {
+        throw new DatoInvalidoException("La fecha de " + campo + " no puede ser futura.");
+      }
+      return fecha;
+    } catch (java.time.format.DateTimeParseException e) {
+      throw new DatoInvalidoException("Fecha de " + campo + " inválida, use aaaa-mm-dd.");
     }
   }
 

@@ -1,3 +1,5 @@
+package modelo;
+import excepciones.DatoInvalidoException;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
@@ -7,7 +9,9 @@ public class Mascota {
     private LocalDate fechaNacimiento;
     private double peso;
     private Tutor tutor;
-    public Mascota(Tutor tutor, String nombre, String raza, String temperamento,  String fechaNacimiento, String sexo, String alimentacion, String especie, String color, String estReproductivo,  String microchip, double peso){
+    public Mascota(Tutor tutor, String nombre, String raza, String temperamento,  String fechaNacimiento, String sexo, String alimentacion, String especie, String color, String estReproductivo,  String microchip, double peso) throws DatoInvalidoException {
+        if(nombre == null || nombre.isBlank()){throw new DatoInvalidoException("El nombre de la mascota es obligatorio.");}
+        if(tutor == null){throw new DatoInvalidoException("La mascota debe tener un tutor.");}
         this.tutor = tutor;
         this.nombre = nombre;
         this.raza = raza;
@@ -22,11 +26,14 @@ public class Mascota {
         setPeso(peso);
         this.microchip = microchip;
     }
-    public void setFechaNacimiento(String fechaNacimiento){
+    public void setFechaNacimiento(String fechaNacimiento)throws DatoInvalidoException{
+        if(fechaNacimiento == null){throw new DatoInvalidoException("La fecha de nacimiento es obligatoria.");}
         try{
-            this.fechaNacimiento = LocalDate.parse(fechaNacimiento);
-        }catch(Exception e){
-            System.out.println("Fecha inválida");
+            LocalDate fecha = LocalDate.parse(fechaNacimiento);
+            if(fecha.isAfter(LocalDate.now())){throw new DatoInvalidoException("La fecha de nacimiento no puede ser futura.");}
+            this.fechaNacimiento = fecha;
+        }catch(java.time.format.DateTimeParseException e){
+            throw new DatoInvalidoException("Formato de fecha inválido.");
         }
     }
     public String getNombre(){return nombre;}
@@ -43,12 +50,9 @@ public class Mascota {
     public String getMicrochip(){return microchip;}
     public LocalDate getFechaNacimiento(){return fechaNacimiento;}
 
-    public void setPeso(double peso) {
-        if(peso>0){
-            this.peso = peso;
-        }else{
-            System.out.println("Peso inválido");
-        }
+    public void setPeso(double peso) throws DatoInvalidoException {
+        if(peso <= 0){throw new DatoInvalidoException("El peso debe ser mayor que cero.");}
+        this.peso = peso;
     }
     public void setEstReproductivo(String estReproductivo){
         this.estReproductivo = estReproductivo;

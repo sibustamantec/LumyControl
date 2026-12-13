@@ -1,5 +1,12 @@
+package interfaz;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
+import excepciones.ClinicaException;
+import modelo.LineaProducto;
+import modelo.Producto;
+import servicio.Clinica;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -126,37 +133,18 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
     }
 
     private void registrarGasto() {
-        String codigo = jTextFieldCodigo.getText().trim();
+        
         int cantidad;
         try {
             cantidad = Integer.parseInt(jTextFieldCantidad.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero.");
-            return;
-        }
-        if (cantidad <= 0) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que cero.");
-            return;
-        }
-
-        Producto p = clinica.buscarProducto(codigo);
-        if (p == null) {
-            JOptionPane.showMessageDialog(this, "No existe un producto con el código " + codigo + ".");
-            return;
-        }
-        if (p.getTipo() != Producto.Tipo.INSUMO) {
-            JOptionPane.showMessageDialog(this, "Ese producto no es un insumo.");
-            return;
-        }
-        if (cantidad > p.getCantidad()) {
-            JOptionPane.showMessageDialog(this, "Stock insuficiente: quedan " + p.getCantidad() + " unidades.");
-            return;
-        }
-
-        if (clinica.registrarGastoInsumo(codigo, cantidad)) {
+            clinica.registrarGastoInsumo(jTextFieldCodigo.getText().trim(), cantidad);
             jTextFieldCodigo.setText("");
             jTextFieldCantidad.setText("1");
             actualizar();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error al registrar gasto: " + e.getMessage());
         }
     }
 
