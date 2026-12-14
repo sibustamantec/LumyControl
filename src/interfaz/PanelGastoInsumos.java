@@ -1,11 +1,10 @@
 package interfaz;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
 import excepciones.ClinicaException;
 import modelo.*;
 import servicio.*;
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,6 +14,7 @@ import java.util.ArrayList;
 //Pantalla Gasto de insumos: formulario, insumos disponibles, gastos del día y alertas
 public class PanelGastoInsumos extends JPanel implements ActionListener {
     private Clinica clinica;
+    private final Runnable alGuardar;
     private JTextField jTextFieldCodigo;
     private JTextField jTextFieldCantidad;
     private JTextField jTextFieldFecha;
@@ -23,12 +23,12 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
     private JTextArea jTextAreaGastos;
     private JTextArea jTextAreaStockBajo;
 
-    public PanelGastoInsumos(Clinica clinica) {
+    public PanelGastoInsumos(Clinica clinica, Runnable alGuardar) {
         this.clinica = clinica;
+        this.alGuardar = alGuardar;
         initComponents();
         actualizar();
     }
-
     private void initComponents() {
         setLayout(new BorderLayout(0, 16));
         setBackground(Estilo.FONDO);
@@ -93,7 +93,7 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
         JPanel panelGastos = Estilo.tarjeta(new BorderLayout(0, 10));
         panelGastos.add(Estilo.subtitulo("Gastos del día"), BorderLayout.NORTH);
         panelGastos.add(scrollGastos, BorderLayout.CENTER);
-
+        
         //tarjeta Stock bajo con caja de alerta ambar
         jTextAreaStockBajo = new JTextArea();
         jTextAreaStockBajo.setEditable(false);
@@ -123,20 +123,18 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
 
         jButtonRegistrar.addActionListener(this);
     }
-
     @Override
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == jButtonRegistrar) {
             registrarGasto();
         }
     }
-
     private void registrarGasto() {
-        
         int cantidad;
         try {
             cantidad = Integer.parseInt(jTextFieldCantidad.getText().trim());
             clinica.registrarGastoInsumo(jTextFieldCodigo.getText().trim(), cantidad);
+            alGuardar.run();
             jTextFieldCodigo.setText("");
             jTextFieldCantidad.setText("1");
             actualizar();
@@ -146,11 +144,9 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
             JOptionPane.showMessageDialog(this, e.getMessage(), "No se pudo registrar el gasto", JOptionPane.ERROR_MESSAGE);
         }
     }
-
     //Refresca fecha, tabla de insumos, gastos del día y alertas de stock bajo
     public void actualizar() {
         jTextFieldFecha.setText(LocalDate.now().toString());
-
         //tabla de insumos disponibles
         ArrayList<Producto> insumos = new ArrayList<>();
         for (Producto p : clinica.getProductos()) {
@@ -170,7 +166,6 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
         JTable tabla = new JTable(datos, encabezados);
         Estilo.tabla(tabla, jScrollPaneInsumos);
         jScrollPaneInsumos.setViewportView(tabla);
-
         // gastos del día
         jTextAreaGastos.setText("");
         if (clinica.getInsumosGastados().isEmpty()) {
@@ -180,7 +175,6 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
                 jTextAreaGastos.append(l.getProducto().getNombre() + " x" + l.getCantidad() + "\n");
             }
         }
-
         // alertas de stock bajo
         jTextAreaStockBajo.setText("");
         boolean hay = false;
