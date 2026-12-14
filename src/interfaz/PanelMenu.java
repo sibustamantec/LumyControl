@@ -7,7 +7,7 @@ import java.util.*;
 public class PanelMenu extends JPanel {
     private HashMap<String, JButton> botones = new HashMap<>();
     private VentanaPrincipal ventana;
-
+    
     public PanelMenu(VentanaPrincipal ventana) {
         this.ventana = ventana;
         setLayout(new GridLayout(14, 1, 0, 4));
@@ -41,7 +41,6 @@ public class PanelMenu extends JPanel {
             );
         }
     }
-
     public void marcar (String nombre) {
         botones.forEach((n, b) -> {
             if (n.equals(nombre)) {
