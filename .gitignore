@@ -32,6 +32,9 @@ out/
 target/
 build/
 
+# Datos persistidos en ejecución (locales de cada equipo)
+datos/
+
 # Archivos del sistema
 .DS_Store
 Thumbs.db
