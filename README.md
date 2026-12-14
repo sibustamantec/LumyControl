@@ -4,11 +4,14 @@
 
 LumyControl es una aplicación de consola escrita en **Java** (interfaz gráfica con **Swing**) que ofrece a las veterinarias una herramienta digital para llevar el control de los aspectos principales del negocio: pacientes, historias clínicas, consultas, facturación, inventario y cierre diario.
 
+Al ejecutarse abre **dos interfaces en paralelo**: una **ventana gráfica (Swing)** y un **menú interactivo por consola**, que operan sobre los mismos datos. La información se **guarda y recupera automáticamente** en archivos de texto.
+
 ## Tabla de contenidos
 
 - [Equipo](#equipo)
 - [Funcionalidades](#funcionalidades)
 - [Reglas de negocio](#reglas-de-negocio)
+- [Persistencia de datos](#persistencia-de-datos)
 - [Tecnologías](#tecnologías)
 - [Requisitos previos](#requisitos-previos)
 - [Instalación y ejecución](#instalación-y-ejecución)
@@ -37,6 +40,7 @@ LumyControl es una aplicación de consola escrita en **Java** (interfaz gráfica
 - **Catálogo de servicios (polimórfico):** servicios con costo base, de tres tipos: consulta especializada, procedimiento quirúrgico y servicio preventivo.
 - **Matriz de Jaulas:** cuadrícula de 2 filas × 5 columnas con el estado de cada jaula (libre, ocupada, sin adecuar). Permite consultar, hospitalizar pacientes, dar de alta y adecuar jaulas.
 - **Cierre del día:** resumen de consultas, pacientes atendidos, ventas, utilidad, ingresos, insumos gastados y productos con stock bajo.
+- **Persistencia automática:** toda la información se guarda en archivos de texto y se recupera al iniciar la aplicación.
 - **Manejo de errores:** excepciones propias (`ClinicaException` y sus subclases) para datos inválidos, registros duplicados, stock insuficiente, jaulas no disponibles, recibos ya pagados y falta de consentimiento.
 
 ## Reglas de negocio
@@ -56,6 +60,16 @@ LumyControl es una aplicación de consola escrita en **Java** (interfaz gráfica
 | Descuento por fidelidad | 5 % (50-99 puntos), 10 % (100-199), 15 % (200 o más) |
 | Stock bajo | Cuando la cantidad es menor o igual al stock mínimo |
 
+## Persistencia de datos
+
+La información no se pierde al cerrar la aplicación: el paquete `persistencia` (`GestorPersistencia`) la guarda en archivos de texto y la recupera al iniciar.
+
+- **Dónde:** una carpeta `datos/` que se crea en el directorio desde el que se ejecuta la aplicación, con un archivo por entidad (`tutores.txt`, `mascotas.txt`, `productos.txt`, `servicios.txt`, `consultas.txt`, `recibos.txt`, `jaulas.txt`, entre otros).
+- **Formato:** cada línea es un registro y sus campos van separados por `;`. Los caracteres especiales (`;`, `,`, saltos de línea) se escapan para no romper el formato.
+- **Cuándo se guarda:** al cerrar la ventana y después de cada operación realizada desde la consola.
+- **Cuándo se carga:** al iniciar `app.Main`. Si la carga falla, la aplicación se detiene en lugar de continuar con datos incompletos, para no sobrescribir los archivos existentes.
+- **Errores:** los problemas de lectura o escritura se informan mediante `PersistenciaException` (subclase de `ClinicaException`).
+
 ## Tecnologías
 
 - **Lenguaje:** Java 21
@@ -70,9 +84,9 @@ LumyControl es una aplicación de consola escrita en **Java** (interfaz gráfica
 
 ## Instalación y ejecución
 
-El proyecto está organizado en paquetes, por lo que hay que compilar todos los archivos juntos y ejecutar la clase `app.Main`.
+El proyecto está organizado en paquetes, por lo que hay que compilar todos los archivos juntos y ejecutar la clase `app.Main`. Los comandos están pensados para **PowerShell** (Windows).
 
-```bash
+```powershell
 # 1. Clonar el repositorio
 git clone https://github.com/sibustamantec/LumyControl.git
 cd LumyControl/src
@@ -109,11 +123,14 @@ LumyControl/
 │   │   └── Recibo.java                     # Facturación, recargos, descuentos y pago
 │   ├── servicio/
 │   │   └── Clinica.java                    # Lógica del negocio: registros, búsquedas, jaulas y cierre
+│   ├── persistencia/
+│   │   └── GestorPersistencia.java         # Guardado y carga de los datos en archivos de texto
 │   ├── excepciones/                        # Excepciones propias (base: ClinicaException)
 │   │   ├── ClinicaException.java
 │   │   ├── ConsentimientoRequeridoException.java
 │   │   ├── DatoInvalidoException.java
 │   │   ├── JaulaNoDisponibleException.java
+│   │   ├── PersistenciaException.java
 │   │   ├── ReciboPagadoException.java
 │   │   ├── RegistroDuplicadoException.java
 │   │   └── StockInsuficienteException.java
