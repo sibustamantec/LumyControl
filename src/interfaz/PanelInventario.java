@@ -27,6 +27,77 @@ public class PanelInventario extends JPanel {
         actualizarTabla();
     }
 
+// Formulario para crear un producto; el registro lo hace Main
+private void agregarProducto() {
+    JTextField jTextFieldCodigo = new JTextField();
+    JTextField jTextFieldNombre = new JTextField();
+    JTextField jTextFieldPrecio = new JTextField("0");
+    JTextField jTextFieldCosto = new JTextField("0");
+    JTextField jTextFieldCantidad = new JTextField("0");
+    JTextField jTextFieldMinimo = new JTextField("0");
+    JRadioButton jRadioNuevoVenta = new JRadioButton("Venta", true);
+    JRadioButton jRadioNuevoInsumo = new JRadioButton("Insumo");
+    ButtonGroup grupoTipo = new ButtonGroup();
+    grupoTipo.add(jRadioNuevoVenta);
+    grupoTipo.add(jRadioNuevoInsumo);
+
+    JPanel panelTipo = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+    panelTipo.add(jRadioNuevoVenta);
+    panelTipo.add(jRadioNuevoInsumo);
+
+    JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+    form.add(new JLabel("Código:"));
+    form.add(jTextFieldCodigo);
+    form.add(new JLabel("Nombre:"));
+    form.add(jTextFieldNombre);
+    form.add(new JLabel("Tipo:"));
+    form.add(panelTipo);
+    form.add(new JLabel("Precio de venta (0 si es insumo):"));
+    form.add(jTextFieldPrecio);
+    form.add(new JLabel("Costo de compra:"));
+    form.add(jTextFieldCosto);
+    form.add(new JLabel("Cantidad inicial:"));
+    form.add(jTextFieldCantidad);
+    form.add(new JLabel("Stock mínimo:"));
+    form.add(jTextFieldMinimo);
+
+    int opcion = JOptionPane.showConfirmDialog(this, form, "Agregar producto",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    if (opcion != JOptionPane.OK_OPTION) {
+        return;
+    }
+
+    String codigo = jTextFieldCodigo.getText().trim();
+    String nombre = jTextFieldNombre.getText().trim();
+    if (codigo.isEmpty() || nombre.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "El código y el nombre son obligatorios.");
+        return;
+    }
+    if (clinica.buscarProducto(codigo) != null) {
+        JOptionPane.showMessageDialog(this, "Ya existe un producto con ese código.");
+        return;
+    }
+
+    try {
+        double precio = Double.parseDouble(jTextFieldPrecio.getText().trim());
+        double costo = Double.parseDouble(jTextFieldCosto.getText().trim());
+        int cantidad = Integer.parseInt(jTextFieldCantidad.getText().trim());
+        int minimo = Integer.parseInt(jTextFieldMinimo.getText().trim());
+        if (precio < 0 || costo < 0 || cantidad < 0 || minimo < 0) {
+            JOptionPane.showMessageDialog(this, "Los valores no pueden ser negativos.");
+            return;
+        }
+        Producto.Tipo tipo = jRadioNuevoVenta.isSelected() ? Producto.Tipo.VENTA : Producto.Tipo.INSUMO;
+        Main.registrarProducto(codigo, nombre, tipo, precio, costo, cantidad, minimo);
+        actualizarTabla();
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Revisa los campos numéricos.");
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage());
+    }
+}
+
+    
     private void initComponents() {
         setLayout(new BorderLayout(0, 16));
         setBackground(Estilo.FONDO);
@@ -107,14 +178,7 @@ public class PanelInventario extends JPanel {
         add(panelTabla, BorderLayout.CENTER);
 
         // acciones
-        jButtonAgregar.addActionListener(e -> {
-            try {
-                Main.registrarProducto();
-                actualizarTabla();
-            } catch (ClinicaException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        });
+        jButtonAgregar.addActionListener(e -> agregarProducto());
         jTextFieldBuscar.addCaretListener(e -> actualizarTabla());
         jButtonBuscar.addActionListener(e -> actualizarTabla());
         jRadioTodos.addActionListener(e -> actualizarTabla());
