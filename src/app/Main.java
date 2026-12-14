@@ -407,13 +407,23 @@ public class Main {
         }
     }
     //funcion para registra producto desde la interfaz
-public static boolean registrarProducto(String codigo, String nombre, Producto.Tipo tipo,
-                                        double precio, double costo, int cantidad, int minimo) {
-    if (clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo))) {
-        System.out.println("Producto registrado.");
-        return true;
-    }
-    return false;
+    public static boolean registrarProducto(String codigo, String nombre, Producto.Tipo tipo,
+                                  double precio, double costo, int cantidad, int minimo) {
+        try {
+            if (clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo))) {
+                System.out.println("Producto registrado.");
+                return true;
+            } else {
+                return false;
+            }
+        }catch (DatoInvalidoException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
+        catch (RegistroDuplicadoException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
 }
 
     
