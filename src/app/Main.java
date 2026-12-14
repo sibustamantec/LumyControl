@@ -404,7 +404,17 @@ public class Main {
             System.out.println("Producto registrado.");
         }
     }
+    //funcion para registra producto desde la interfaz
+public static boolean registrarProducto(String codigo, String nombre, Producto.Tipo tipo,
+                                        double precio, double costo, int cantidad, int minimo) {
+    if (clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo))) {
+        System.out.println("Producto registrado.");
+        return true;
+    }
+    return false;
+}
 
+    
     private static void listarProductos(Producto.Tipo tipo) {
         boolean hay = false;
         for (Producto p : clinica.getProductos()) {
