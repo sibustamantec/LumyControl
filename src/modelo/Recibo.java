@@ -68,7 +68,7 @@ public class Recibo {
        return getConceptos().stream().mapToDouble(Facturable::calcularImporte).sum();
     }
     public int puntosGenerados(){
-        puntosGenerados = (int) (calcularCostoBaseTotal()/2000);
+        puntosGenerados = (int) (calcularCostoBaseTotal()/VALOR_POR_PUNTO);
         return puntosGenerados;
     }
     public double calcularRecargo() {
@@ -76,7 +76,7 @@ public class Recibo {
         double costoServicios = servicio.stream()
                 .mapToDouble(Servicio::calcularCostoServiciosTotal)
                 .sum();
-        recargo =  costoServicios * 0.20;
+        recargo =  costoServicios * RECARGO_NOCTURNO;
         return recargo;
     }
     public double calcularDescuento(){

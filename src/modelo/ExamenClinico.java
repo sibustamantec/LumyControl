@@ -66,11 +66,10 @@ public class ExamenClinico {
   }
 
     public boolean evaluarConstantesVitales(String especie) {
-
+        if(especie == null) especie = "";
         if(detectarFiebre()){
           return true;
-        }
-
+        }  
         if (especie.equalsIgnoreCase("canino")){
           return  this.frecuenciaCardiaca < 60 || this.frecuenciaCardiaca > 150 || this.frecuenciaRespiratoria < 10 || this.frecuenciaRespiratoria > 35;
         }

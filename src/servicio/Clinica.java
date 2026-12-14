@@ -87,7 +87,11 @@ public class Clinica {
         return true;
     }
 
-    public void registrarServicio(Servicio s){
+    public void registrarServicio(Servicio s) throws RegistroDuplicadoException, DatoInvalidoException {
+        if(s == null){throw new DatoInvalidoException("Servicio inválido.");}
+        if(buscarServicio(s.getTipoProcedimiento()) != null){
+            throw new RegistroDuplicadoException("Ya existe un servicio con ese tipo de procedimiento.");
+        }
         serviciosDisponibles.add(s);
     }
 
@@ -156,7 +160,7 @@ public class Clinica {
 
     public ArrayList<Mascota> buscarMascotasParcial(String texto){
         return mascotas.stream()
-            .filter(m -> contieneTodas(m.getNombre() + " " + Objects.toString(m.getMicrochip()), texto))
+            .filter(m -> contieneTodas(m.getNombre() + " " + Objects.toString(m.getMicrochip(), ""), texto))
             .sorted((a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre()))
             .collect(Collectors.toCollection(ArrayList :: new));
     }
@@ -273,21 +277,24 @@ public class Clinica {
 
     public String hospitalizarPaciente(Mascota paciente, int fila, int columna) throws JaulaNoDisponibleException, DatoInvalidoException {
         if(paciente == null){
-            return "Paciente inválido.";
+            throw new DatoInvalidoException("Paciente inválido.");
         }
         Jaula jaula = buscarJaula(fila, columna);
         if(jaula == null){
-            return "Jaula no encontrada.";
+            throw new DatoInvalidoException("Jaula no encontrada.");
         }
         Jaula actual = buscarMascotaEnJaula(paciente);
         if(actual != null && actual != jaula){
             throw new JaulaNoDisponibleException("La mascota ya está hospitalizada en otra jaula.");
         }
         jaula.ocuparJaula(paciente);
-        return "Paciente hospitalizado en la jaula [" + (fila + 1) + "," + (columna + 1) + "]."; 
+        return "Paciente hospitalizado en la jaula [" + (fila + 1) + "," + (columna + 1) + "].";
     }
 
-    public String darAltaPaciente(Mascota paciente) throws JaulaNoDisponibleException {
+    public String darAltaPaciente(Mascota paciente) throws JaulaNoDisponibleException, DatoInvalidoException {
+        if(paciente == null){
+            throw new DatoInvalidoException("Paciente inválido.");
+        }
         Jaula jaula = buscarMascotaEnJaula(paciente);
         if(jaula == null){
             throw new JaulaNoDisponibleException("La mascota no está hospitalizada en ninguna jaula.");
@@ -296,22 +303,22 @@ public class Clinica {
         return "Paciente dado de alta de la jaula [" + (jaula.getFila() + 1) + "," + (jaula.getColumna() + 1) + "].";
     }
     
-    public String adecuarJaula(int fila, int columna) throws JaulaNoDisponibleException {
+    public String adecuarJaula(int fila, int columna) throws JaulaNoDisponibleException, DatoInvalidoException {
         Jaula jaula = buscarJaula(fila, columna);
         if(jaula == null){
-            return "Jaula no encontrada.";
+            throw new JaulaNoDisponibleException("Jaula no encontrada.");
         }
         if(!jaula.getEstado().equalsIgnoreCase("sin adecuar")){
-            return "La jaula está en estado "+ jaula.getEstado() + ".";
+            throw new JaulaNoDisponibleException("La jaula esta: " + jaula.getEstado() + ", no se puede adecuar.");
         }
         jaula.adecuarJaula();
         return "Jaula [" + (fila + 1) + "," + (columna + 1) + "] preparada.";
     }
 
-    public String consultarJaula(int fila, int columna){
+    public String consultarJaula(int fila, int columna) throws DatoInvalidoException {
         Jaula jaula = buscarJaula(fila, columna);
         if(jaula == null){
-            return "Jaula no encontrada.";
+            throw new DatoInvalidoException("Jaula no encontrada.");
         }
         return jaula.toString();
     }

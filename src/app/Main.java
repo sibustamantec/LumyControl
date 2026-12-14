@@ -50,8 +50,10 @@ public class Main {
                         case 0 -> System.out.println("Hasta pronto.");
                         default -> System.out.println("Opción inválida.");
                 }
-            } catch (Exception e) {
+            } catch (ClinicaException e) {
                 System.out.println("Error: " + e.getMessage());
+            } catch (RuntimeException e) {
+                System.out.println("Error Inesperado");
             }
         } while (opcion != 0);
     }
@@ -426,7 +428,7 @@ public class Main {
 
         Servicio s = null;
         switch (tipo) {
-            case 1 -> {;
+            case 1 -> {
                 String especialidad = leer("Especialidad: ");
                 String motivoRemisión = leer("Motivo de remisión: ");
                 String procedimientosEspeciales = leer("Procedimientos especiales: ");
@@ -453,7 +455,7 @@ public class Main {
                     return;
                 }
                 nombre = "Servicio preventivo: " + (tipoPreventivoOpcion == 1 ? "Vacunación" : "Desparasitación");
-                String tipoPreventivo = leer("Tipo de preventivo (Vacunación/Desparasitación): ");
+                String tipoPreventivo = nombre;
                 String medicamento = leer("Nombre del medicamento: ");
                 String dosis = leer("Dosis: ");
                 s = new ServicioPreventivo(nombre, descripcion, "", "", costo, tipoPreventivo, medicamento, dosis);
@@ -511,10 +513,12 @@ public class Main {
             int fila = leerEntero("Fila de la jaula: ") - 1;
             int columna = leerEntero("Columna de la jaula: ") - 1;
                 Mascota paciente = seleccionarMascota();
+                if(paciente == null) return;
                     System.out.println(clinica.hospitalizarPaciente(paciente, fila, columna));
                 }
             case 3 -> {
                 Mascota paciente = seleccionarMascota();
+                if(paciente == null) return;
                 System.out.println(clinica.darAltaPaciente(paciente));
                 }
             case 4 -> {
