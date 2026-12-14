@@ -36,13 +36,20 @@ public class PanelInventario extends JPanel {
         JPanel panelTitulos = new JPanel(new GridLayout(2, 2));
         panelTitulos.setBackground(Estilo.FONDO);
         panelTitulos.add(Estilo.titulo("Inventario"));
+        
         JLabel jLabelSub = Estilo.suave("Productos de venta e insumos de la clínica");
         jLabelSub.setFont(Estilo.NORMAL);
+        
         panelTitulos.add(new JPanel());
         panelTitulos.add(jLabelSub);
+        
         jButtonAgregar = new JButton("Agregar Producto");
         Estilo.boton(jButtonAgregar);
-        panelTitulos.add(jButtonAgregar);
+        JPanel panelBoton = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        panelBoton.setBackground(Estilo.FONDO);
+        panelBoton.add(jButtonAgregar);
+        
+        panelTitulos.add(panelBoton);
 
         // buscador
         jTextFieldBuscar = new JTextField();
@@ -103,6 +110,7 @@ public class PanelInventario extends JPanel {
         jButtonAgregar.addActionListener(e -> {
             try {
                 Main.registrarProducto();
+                actualizarTabla();
             } catch (ClinicaException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
