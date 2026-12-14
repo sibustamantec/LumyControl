@@ -22,10 +22,12 @@ public abstract class Servicio implements Facturable {
 
     public void setVeterinario(String veterinario){this.veterinario = veterinario;}
     public void setResultado(String resultado){this.resultado = resultado;}
+    public void setFecha(LocalDate fecha){this.fecha = fecha;}
     public void setCostoBase(double costoBase) throws DatoInvalidoException {
         if(costoBase < 0){throw new DatoInvalidoException("El costo base no puede ser negativo.");}
         this.costoBase = costoBase;
     }
+    public abstract String[] aCampos();
 
     public double calcularCostoServiciosTotal(){
         return costoBase;

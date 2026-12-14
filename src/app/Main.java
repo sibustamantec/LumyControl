@@ -4,12 +4,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Scanner;
 import modelo.*;
 import excepciones.*;
 import servicio.*;
 import interfaz.*;
+import persistencia.GestorPersistencia;
+
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.*;
 
@@ -17,16 +20,19 @@ public class Main {
 
     private static final Scanner sc = new Scanner(System.in);
     private static final Clinica clinica = new Clinica();
-    private static final HashMap<Mascota, HistoriaClinica> historias = new HashMap<>();
-    private static int contadorConsultas = 1;
-    private static int contadorRecibos = 1;
 
     public static void main(String[] args) {
 
-        SwingUtilities.invokeLater(()->{
-            VentanaPrincipal ventana = new VentanaPrincipal(clinica);
-            ventana.setVisible(true);
-        });
+        try {
+            GestorPersistencia.cargar(clinica);
+        } catch (PersistenciaException e) {
+            // se sale para no sobrescribir los archivos con una carga a medias
+            System.out.println("Error: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, e.getMessage(), "No se pudieron cargar los datos", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+        }
+
+        SwingUtilities.invokeLater(Main::abrirVentana);
 
         System.out.println("=== SISTEMA DE GESTIÓN VETERINARIA ===");
 
@@ -55,7 +61,33 @@ public class Main {
             } catch (RuntimeException e) {
                 System.out.println("Error Inesperado");
             }
+            guardarDesdeConsola();
         } while (opcion != 0);
+    }
+
+    private static void abrirVentana() {
+        VentanaPrincipal ventana = new VentanaPrincipal(clinica);
+        ventana.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        ventana.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent ev) {
+                try {
+                    GestorPersistencia.guardar(clinica);
+                    System.exit(0);
+                } catch (PersistenciaException e) {
+                    JOptionPane.showMessageDialog(ventana, e.getMessage(), "No se pudo guardar", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        ventana.setVisible(true);
+    }
+
+    private static void guardarDesdeConsola() {
+        try {
+            GestorPersistencia.guardar(clinica);
+        } catch (PersistenciaException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void mostrarMenu() {
@@ -97,7 +129,6 @@ public class Main {
         System.out.println("\n--- Datos del paciente ---");
         Mascota m = pedirMascota(tutor);
         if (clinica.registrarMascota(m)) {
-            historias.put(m, new HistoriaClinica(m));
             System.out.println("Paciente registrado:\n" + m.ficha());
         }
     }
@@ -140,14 +171,10 @@ public class Main {
         Mascota m = seleccionarMascota();
         if (m == null) return;
 
-        HistoriaClinica historia = historias.get(m);
-        if (historia == null) {
-            historia = new HistoriaClinica(m);
-            historias.put(m, historia);
-        }
+        HistoriaClinica historia = clinica.getHistoria(m);
 
         System.out.println("\n--- Nueva consulta para " + m.getNombre() + " ---");
-        String numero = String.format("C-%04d", contadorConsultas);
+        String numero = clinica.siguienteNumeroConsulta();
         LocalDateTime fechaHora = LocalDateTime.now();
         if (!leerSiNo("¿Usar fecha y hora actuales?")) {
             fechaHora = leerFechaHora();
@@ -168,7 +195,6 @@ public class Main {
         ConsultaGeneral consulta = new ConsultaGeneral(numero, fechaHora, veterinario,
                 anamnesis, examen, diagnostico, tratamiento);
         if (!clinica.registrarConsulta(consulta)) return;
-        contadorConsultas++;
         historia.agregarConsulta(consulta);
 
         System.out.println();
@@ -188,8 +214,7 @@ public class Main {
         System.out.println("\n-- Servicios realizados --");
         agregarServiciosAConsulta(consulta, veterinario);
 
-        Recibo recibo = consulta.generarRecibo(String.format("R-%04d", contadorRecibos), m.getTutor(), m);
-        contadorRecibos++;
+        Recibo recibo = consulta.generarRecibo(clinica.siguienteNumeroRecibo(), m.getTutor(), m);
         clinica.registrarRecibo(recibo);
 
         if (leerSiNo("¿Se vendieron productos en esta consulta?")) {
@@ -291,12 +316,15 @@ public class Main {
                 continue;
             }
             int cantidad = leerEntero("Cantidad: ");
-            if (p.reducirCantidad(cantidad)) { // descuenta del inventario
+            try {
+                p.reducirCantidad(cantidad); // descuenta del inventario
                 recibo.agregarLineaProducto(new LineaProducto(p, cantidad));
                 System.out.println("Agregado: " + p.getNombre() + " x" + cantidad);
                 if (p.verificarStockBajo()) {
                     System.out.println("⚠ Stock bajo de " + p.getNombre() + " (" + p.getCantidad() + " restantes).");
                 }
+            } catch (StockInsuficienteException | DatoInvalidoException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
@@ -305,11 +333,7 @@ public class Main {
     private static void verHistoriaClinica() {
         Mascota m = seleccionarMascota();
         if (m == null) return;
-        HistoriaClinica h = historias.get(m);
-        if (h == null) {
-            System.out.println("Ese paciente no tiene historia clínica.");
-            return;
-        }
+        HistoriaClinica h = clinica.getHistoria(m);
         System.out.println("1. Resumida  2. Completa");
         int op = leerEntero("Opción: ");
         System.out.println("\n===== HISTORIA CLÍNICA =====");
@@ -406,26 +430,7 @@ public class Main {
             System.out.println("Producto registrado.");
         }
     }
-    //funcion para registra producto desde la interfaz
-    public static boolean registrarProducto(String codigo, String nombre, Producto.Tipo tipo,
-                                  double precio, double costo, int cantidad, int minimo) {
-        try {
-            if (clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo))) {
-                System.out.println("Producto registrado.");
-                return true;
-            } else {
-                return false;
-            }
-        }catch (DatoInvalidoException e) {
-            System.out.println(e.getMessage());
-            return false;
-        }
-        catch (RegistroDuplicadoException e) {
-            System.out.println(e.getMessage());
-            return false;
-        }
-}
-
+   
     
     private static void listarProductos(Producto.Tipo tipo) {
         boolean hay = false;
@@ -458,7 +463,7 @@ public class Main {
                 s = new ConsultaEspecializada(nombre, descripcion, "", "", costo, especialidad, motivoRemisión, procedimientosEspeciales, costoProcedimientosEspeciales, intrusivo);
             }
             case 2 -> {
-                nombre = "Procedimiento quirúrgico";
+                nombre = "Procedimiento quirúrgico - " + leerObligatorio("Nombre del procedimiento: ");
                 String nivelRiesgo = leer("Nivel de riesgo: ");
                 boolean urgencia = leerSiNo("¿Es urgencia?");
                 String tipoAnestesia = leer("Tipo de anestesia: ");
@@ -474,8 +479,8 @@ public class Main {
                     System.out.println("Opción inválida.");
                     return;
                 }
-                nombre = "Servicio preventivo: " + (tipoPreventivoOpcion == 1 ? "Vacunación" : "Desparasitación");
-                String tipoPreventivo = nombre;
+                String tipoPreventivo = tipoPreventivoOpcion == 1 ? "Vacunación" : "Desparasitación";
+                nombre = "Servicio preventivo: " + tipoPreventivo;
                 String medicamento = leer("Nombre del medicamento: ");
                 String dosis = leer("Dosis: ");
                 s = new ServicioPreventivo(nombre, descripcion, "", "", costo, tipoPreventivo, medicamento, dosis);

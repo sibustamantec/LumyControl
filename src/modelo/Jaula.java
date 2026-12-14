@@ -62,4 +62,8 @@ public class Jaula {
     return "Jaula [" + (fila + 1) + "," + (columna + 1) + "] - Estado: " + estado + (paciente != null ? " - Paciente: " + paciente.getNombre() : "");
   }
 
+public void restaurar(String estado, Mascota paciente){
+    this.estado = estado;
+    this.paciente = paciente;
+  }
 }

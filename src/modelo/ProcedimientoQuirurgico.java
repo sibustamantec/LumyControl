@@ -61,4 +61,10 @@ public class ProcedimientoQuirurgico extends Servicio{
             "\nCosto por Hospitalización: " + getCostoHoraHospitalizacion();
   }
 
+  @Override
+  public String[] aCampos() {
+    return new String[]{"QUI", nivelRiesgo, tipoAnestesia, String.valueOf(urgencia),
+            String.valueOf(tiempoEstimadoMin), String.valueOf(horasHospitalizacion),
+            String.valueOf(diasRecuperacion)};
+  }
 }

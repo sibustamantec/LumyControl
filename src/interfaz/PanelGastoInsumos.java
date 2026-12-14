@@ -141,7 +141,7 @@ public class PanelGastoInsumos extends JPanel implements ActionListener {
             jTextFieldCantidad.setText("1");
             actualizar();
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "La cantidad debe ser un número entero.", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
         } catch (ClinicaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "No se pudo registrar el gasto", JOptionPane.ERROR_MESSAGE);
         }

@@ -6,6 +6,7 @@ import excepciones.JaulaNoDisponibleException;
 import excepciones.ReciboPagadoException;
 import excepciones.StockInsuficienteException;
 import modelo.ConsultaGeneral;
+import modelo.HistoriaClinica;
 import modelo.Jaula;
 import modelo.LineaProducto;
 import modelo.Mascota;
@@ -17,6 +18,7 @@ import modelo.Producto.Tipo;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Objects;
 import java.text.Normalizer;
@@ -30,6 +32,7 @@ public class Clinica {
     private ArrayList<Recibo> recibos;
     private ArrayList<ConsultaGeneral> consultasDelDia;
     private ArrayList<LineaProducto> insumosGastados; // insumos usados en el día, para el cierre
+    private final HashMap<Mascota, HistoriaClinica> historias = new HashMap<>();
     private Jaula[][] jaulas; // Matriz de jaulas: 2 filas x 5 columnas
 
     public Clinica(){
@@ -321,5 +324,25 @@ public class Clinica {
             throw new DatoInvalidoException("Jaula no encontrada.");
         }
         return jaula.toString();
+    }
+    
+    public HistoriaClinica getHistoria(Mascota m){
+        return historias.computeIfAbsent(m, HistoriaClinica::new);
+    }
+
+    // siguen desde el mayor número existente, también después de cargar
+    public String siguienteNumeroConsulta(){
+        int mayor = historias.values().stream()
+            .flatMap(h -> h.getConsultas().stream())
+            .mapToInt(c -> Integer.parseInt(c.getNumeroConsulta().substring(2)))
+            .max().orElse(0);
+        return String.format("C-%04d", mayor + 1);
+    }
+
+    public String siguienteNumeroRecibo(){
+        int mayor = recibos.stream()
+            .mapToInt(r -> Integer.parseInt(r.getNumeroRecibo().substring(2)))
+            .max().orElse(0);
+        return String.format("R-%04d", mayor + 1);
     }
 }

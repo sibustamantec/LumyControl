@@ -21,6 +21,8 @@ public class Anamnesis {
   public String getRacion(){return racion;}
   public String getHeces(){return heces;}
   public String getOrina(){return orina;}
+  public LocalDate getUltimaVacunacion(){return ultimaVacunacion;}
+  public LocalDate getUltimaDesparacitacion(){return ultimaDesparacitacion;}
 
   public void setUltimaDesparacitacion(String ultimaDesparacitacion) throws DatoInvalidoException {
     this.ultimaDesparacitacion = leerFecha(ultimaDesparacitacion, "desparasitación"); 

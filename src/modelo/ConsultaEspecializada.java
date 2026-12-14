@@ -38,4 +38,10 @@ public class ConsultaEspecializada extends Servicio {
               "\nMotivo de Remisión: " + motivoRemision +
               "\nProcedimientos Especiales: " + procedimientosEspeciales;
   }
+  
+  @Override
+  public String[] aCampos() {
+      return new String[]{"ESP", especialidad, motivoRemision, procedimientosEspeciales,
+              String.valueOf(costoProcedimientosEspeciales), String.valueOf(intrusivo)};
+  }
 }

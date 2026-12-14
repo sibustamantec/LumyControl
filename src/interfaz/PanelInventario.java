@@ -2,7 +2,6 @@ package interfaz;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-import app.*;
 import modelo.*;
 import servicio.*;
 import excepciones.*;
@@ -69,31 +68,18 @@ private void agregarProducto() {
 
     String codigo = jTextFieldCodigo.getText().trim();
     String nombre = jTextFieldNombre.getText().trim();
-    if (codigo.isEmpty() || nombre.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "El código y el nombre son obligatorios.");
-        return;
-    }
-    if (clinica.buscarProducto(codigo) != null) {
-        JOptionPane.showMessageDialog(this, "Ya existe un producto con ese código.");
-        return;
-    }
-
     try {
         double precio = Double.parseDouble(jTextFieldPrecio.getText().trim());
         double costo = Double.parseDouble(jTextFieldCosto.getText().trim());
         int cantidad = Integer.parseInt(jTextFieldCantidad.getText().trim());
         int minimo = Integer.parseInt(jTextFieldMinimo.getText().trim());
-        if (precio < 0 || costo < 0 || cantidad < 0 || minimo < 0) {
-            JOptionPane.showMessageDialog(this, "Los valores no pueden ser negativos.");
-            return;
-        }
         Producto.Tipo tipo = jRadioNuevoVenta.isSelected() ? Producto.Tipo.VENTA : Producto.Tipo.INSUMO;
-        Main.registrarProducto(codigo, nombre, tipo, precio, costo, cantidad, minimo);
+        clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo));
         actualizarTabla();
     } catch (NumberFormatException ex) {
-        JOptionPane.showMessageDialog(this, "Revisa los campos numéricos.");
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage());
+        JOptionPane.showMessageDialog(this, "Revisa los campos numéricos.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
+    } catch (ClinicaException ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo registrar el producto", JOptionPane.ERROR_MESSAGE);
     }
 }
 

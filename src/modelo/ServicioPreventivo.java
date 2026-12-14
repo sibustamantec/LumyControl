@@ -37,6 +37,12 @@ public class ServicioPreventivo extends Servicio {
     return false; // Los servicios preventivos no requieren consentimiento
   }
 
+  @Override
+  public void setFecha(LocalDate fecha) {
+    super.setFecha(fecha);
+    actualizarFechaProximaAplicacion();
+  }
+
   @Override public Servicio copiar(String veterinario) throws DatoInvalidoException {
     return new ServicioPreventivo(getTipoProcedimiento(), getDescripcion(), veterinario, "", getCostoBase(), tipoPreventivo, nombreMedicamento, dosisMedicamento);
   }
@@ -48,5 +54,10 @@ public class ServicioPreventivo extends Servicio {
             "\nNombre del Medicamento: " + nombreMedicamento +
             "\nDosis del Medicamento: " + dosisMedicamento +
             "\nFecha Próxima Aplicación: " + (fechaProximaAplicacion != null ? fechaProximaAplicacion : "No aplicable");
+  }
+
+  @Override
+  public String[] aCampos() {
+    return new String[]{"PRE", tipoPreventivo, nombreMedicamento, dosisMedicamento};
   }
 }

@@ -7,6 +7,7 @@ public class HistoriaClinica {
 
     public String getMascota(){return mascota.ficha();}
     public String getID(){return ID;}
+    public ArrayList<ConsultaGeneral> getConsultas(){return consultas;}
 
 
     public HistoriaClinica(Mascota mascota){

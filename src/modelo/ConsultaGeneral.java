@@ -37,6 +37,8 @@ public class ConsultaGeneral {
   public Anamnesis getAnamnesis() {return anamnesis;}
   public ExamenClinico getExamenClinico() {return examenClinico;}
   public ArrayList<Servicio> getServicios() {return servicios;}
+  public String getDiagnostico(){return diagnostico;}
+  public String getTratamiento(){return tratamiento;}
 
   public void registrarAnamnesis(Anamnesis a) {this.anamnesis = a;}
   public void registrarExamenClinico(ExamenClinico e) {this.examenClinico = e;}

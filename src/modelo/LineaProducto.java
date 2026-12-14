@@ -11,6 +11,10 @@ public class LineaProducto implements Facturable {
         setCantidad(cantidad);
         this.precioUnitario = producto.getPrecioVenta();
     }
+    public LineaProducto(Producto producto, int cantidad, double precioUnitario) throws DatoInvalidoException {
+        this(producto, cantidad);
+        this.precioUnitario = precioUnitario;
+    }
     public Producto getProducto(){return producto;}
     public int getCantidad(){return cantidad;}
     public double getPrecioUnitario(){return precioUnitario;}
@@ -28,7 +32,7 @@ public class LineaProducto implements Facturable {
 
     @Override
     public String getConcepto() {
-        return producto.getNombre() + ": " + cantidad + " uds.";
+        return producto.getNombre() + " " + cantidad + " uds.";
     }
     @Override
     public double calcularImporte() {

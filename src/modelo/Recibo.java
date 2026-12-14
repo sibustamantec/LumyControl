@@ -103,7 +103,7 @@ public class Recibo {
           .append("\nDocumento del Tutor: ").append(tutor.getDocumento())
           .append("\nNombre de la Mascota: ").append(mascota.getNombre())
           .append("\nConceptos:");
-        // cada concepto se imprime igual, sea servicio o producto (interfaz Facturable)
+   
         getConceptos().forEach(f -> sb.append("\n  - ").append(f.getConcepto())
                 .append(": $").append(f.calcularImporte()));
         sb.append("\nPrecio Base: ").append(costoBaseTotal)
@@ -122,5 +122,16 @@ public class Recibo {
         pagado = true;
         puntosGenerados();
         tutor.sumarPuntos(this);
+    }
+    
+    public void restaurar(LocalDate fechaEmision, boolean pagado, double costoBaseTotal, double recargo,
+                          double descuento, int totalFinal, int puntosGenerados){
+        this.fechaEmision = fechaEmision;
+        this.pagado = pagado;
+        this.costoBaseTotal = costoBaseTotal;
+        this.recargo = recargo;
+        this.descuento = descuento;
+        this.totalFinal = totalFinal;
+        this.puntosGenerados = puntosGenerados;
     }
 }
