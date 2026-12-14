@@ -1,27 +1,29 @@
 package interfaz;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
 import modelo.*;
 import servicio.*;
 import excepciones.*;
-
 import java.awt.*;
 import java.util.ArrayList;
 
 // Pantalla Inventario: búsqueda, filtro por tipo y tabla de productos.
 public class PanelInventario extends JPanel {
     private Clinica clinica;
+    private final Runnable alGuardar;
     private JTextField jTextFieldBuscar;
     private JButton jButtonBuscar;
     private JButton jButtonAgregar;
+    private JButton jButtonReabastecer;
     private JRadioButton jRadioTodos;
     private JRadioButton jRadioVenta;
     private JRadioButton jRadioInsumo;
     private JScrollPane jScrollPane;
 
-    public PanelInventario(Clinica clinica) {
+    public PanelInventario(Clinica clinica, Runnable alGuardar) {
         this.clinica = clinica; // se guarda una referencia a la clínica que ya existe
+        this.alGuardar = alGuardar;
         initComponents();
         actualizarTabla();
     }
@@ -65,7 +67,6 @@ private void agregarProducto() {
     if (opcion != JOptionPane.OK_OPTION) {
         return;
     }
-
     String codigo = jTextFieldCodigo.getText().trim();
     String nombre = jTextFieldNombre.getText().trim();
     try {
@@ -75,6 +76,7 @@ private void agregarProducto() {
         int minimo = Integer.parseInt(jTextFieldMinimo.getText().trim());
         Producto.Tipo tipo = jRadioNuevoVenta.isSelected() ? Producto.Tipo.VENTA : Producto.Tipo.INSUMO;
         clinica.registrarProducto(new Producto(codigo, nombre, tipo, precio, costo, cantidad, minimo));
+        alGuardar.run();
         actualizarTabla();
     } catch (NumberFormatException ex) {
         JOptionPane.showMessageDialog(this, "Revisa los campos numéricos.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
@@ -82,8 +84,69 @@ private void agregarProducto() {
         JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo registrar el producto", JOptionPane.ERROR_MESSAGE);
     }
 }
+    // Suma stock a un producto existente. La validación (cantidad > 0) la hace el modelo.
+    private void reabastecerProducto() {
+        String texto = JOptionPane.showInputDialog(this,
+                "Código o nombre del producto a reabastecer:", "Reabastecer",
+                JOptionPane.QUESTION_MESSAGE);
+        if (texto == null || texto.trim().isEmpty()) {
+            return;
+        }
+        Producto producto = elegirProducto(texto.trim());
+        if (producto == null) {
+            return;
+        }
 
-    
+        String cantTexto = JOptionPane.showInputDialog(this,
+                "Cantidad a agregar a \"" + producto.getNombre() + "\" (stock actual: "
+                        + producto.getCantidad() + "):", "1");
+        if (cantTexto == null) {
+            return;
+        }
+        try {
+            int cantidad = Integer.parseInt(cantTexto.trim());
+            producto.agregarCantidad(cantidad);
+            alGuardar.run();
+            actualizarTabla();
+            JOptionPane.showMessageDialog(this,
+                    producto.getNombre() + " ahora tiene " + producto.getCantidad() + " unidades.",
+                    "Reabastecido", JOptionPane.INFORMATION_MESSAGE);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero.",
+                    "Dato inválido", JOptionPane.ERROR_MESSAGE);
+        } catch (ClinicaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "No se pudo reabastecer", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    // Busca un producto exacto por código; si no, ofrece elegir entre coincidencias parciales.
+    private Producto elegirProducto(String texto) {
+        Producto exacto = clinica.buscarProducto(texto);
+        if (exacto != null) {
+            return exacto;
+        }
+        ArrayList<Producto> coincidencias = clinica.buscarProductosParcial(texto, null);
+        if (coincidencias.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Producto no encontrado.",
+                    "Sin resultados", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        if (coincidencias.size() == 1) {
+            return coincidencias.get(0);
+        }
+        String[] etiquetas = new String[coincidencias.size()];
+        for (int i = 0; i < coincidencias.size(); i++) {
+            Producto p = coincidencias.get(i);
+            etiquetas[i] = "[" + p.getCodigo() + "] " + p.getNombre() + " (stock: " + p.getCantidad() + ")";
+        }
+        String elegido = (String) JOptionPane.showInputDialog(this,
+                "Hay varias coincidencias. Elige una:", "Seleccionar producto",
+                JOptionPane.QUESTION_MESSAGE, null, etiquetas, etiquetas[0]);
+        if (elegido == null) {
+            return null;
+        }
+        return coincidencias.get(java.util.Arrays.asList(etiquetas).indexOf(elegido));
+    }
     private void initComponents() {
         setLayout(new BorderLayout(0, 16));
         setBackground(Estilo.FONDO);
@@ -102,8 +165,11 @@ private void agregarProducto() {
         
         jButtonAgregar = new JButton("Agregar Producto");
         Estilo.boton(jButtonAgregar);
-        JPanel panelBoton = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        jButtonReabastecer = new JButton("Reabastecer");
+        Estilo.boton(jButtonReabastecer);
+        JPanel panelBoton = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         panelBoton.setBackground(Estilo.FONDO);
+        panelBoton.add(jButtonReabastecer);
         panelBoton.add(jButtonAgregar);
         
         panelTitulos.add(panelBoton);
@@ -119,7 +185,7 @@ private void agregarProducto() {
                 BorderLayout.NORTH);
         panelBuscador.add(jTextFieldBuscar, BorderLayout.CENTER);
         panelBuscador.add(jButtonBuscar, BorderLayout.EAST);
-
+        
         // fila de filtros
         jRadioTodos = new JRadioButton("Todos", true);
         jRadioVenta = new JRadioButton("Venta");
@@ -139,7 +205,6 @@ private void agregarProducto() {
             r.setFocusPainted(false);
             panelRadios.add(r);
         }
-
         JPanel panelFiltros = new JPanel(new BorderLayout());
         panelFiltros.setBackground(Estilo.FONDO);
         panelFiltros.add(panelRadios, BorderLayout.WEST);
@@ -153,7 +218,7 @@ private void agregarProducto() {
         panelNorte.setBackground(Estilo.FONDO);
         panelNorte.add(panelTitulos, BorderLayout.NORTH);
         panelNorte.add(panelAbajoNorte, BorderLayout.CENTER);
-
+        
         // tarjeta de la tabla
         jScrollPane = new JScrollPane();
 
@@ -162,17 +227,15 @@ private void agregarProducto() {
 
         add(panelNorte, BorderLayout.NORTH);
         add(panelTabla, BorderLayout.CENTER);
-
         // acciones
         jButtonAgregar.addActionListener(e -> agregarProducto());
+        jButtonReabastecer.addActionListener(e -> reabastecerProducto());
         jTextFieldBuscar.addCaretListener(e -> actualizarTabla());
         jButtonBuscar.addActionListener(e -> actualizarTabla());
         jRadioTodos.addActionListener(e -> actualizarTabla());
         jRadioVenta.addActionListener(e -> actualizarTabla());
         jRadioInsumo.addActionListener(e -> actualizarTabla());
     }
-
-
     // Reconstruye la tabla según el texto buscado y el tipo seleccionado.
     public void actualizarTabla() {
         Producto.Tipo tipo = null;
@@ -195,12 +258,10 @@ private void agregarProducto() {
             datos[i][4] = p.getCantidad();
             datos[i][5] = estado(p);
         }
-
         JTable tabla = new JTable(datos, encabezados);
         Estilo.tabla(tabla, jScrollPane);
         jScrollPane.setViewportView(tabla);
     }
-
     private String estado(Producto p) {
         if (p.getCantidad() <= 0) {
             return "Agotado";
